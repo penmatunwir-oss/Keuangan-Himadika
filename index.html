@@ -525,69 +525,72 @@
 
         <div class="overflow-x-auto table-scroll">
           <table class="w-full text-left border-collapse min-w-[650px]">
-        <form onsubmit="submitTransaksi(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <thead>
+              <tr class="bg-slate-50 border-y border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                <th class="py-3 px-3">Nama Mahasiswa</th>
+                <th class="py-3 px-3">Semester & Status</th>
+                <th class="py-3 px-3">No. WhatsApp</th>
+                <th class="py-3 px-3">Status Bulan Ini</th>
+                <th class="py-3 px-3 text-right">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="tabelTagihanBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Diisi via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: DATA MAHASISWA (TAMBAH & DAFTAR ANGGOTA TERPISAH)          -->
+    <!-- =================================================================== -->
+    <section id="view-anggota" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+        <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-theme"></i> Tambah Mahasiswa Baru
+        </h3>
+        <p class="text-xs text-slate-500 mb-4">Tambahkan data mahasiswa lengkap dengan semester dan status keanggotaannya.</p>
+
+        <form onsubmit="submitAnggota(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi</label>
-            <select id="trxJenis" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Keluar">Dana Keluar (Pengeluaran)</option>
-              <option value="Masuk">Dana Masuk (Donasi / Lainnya)</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input type="text" id="agtNama" placeholder="Contoh: Rina Wijaya" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+            <input type="tel" id="agtWa" placeholder="081234567890" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+            <select id="agtSemester" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+              <option value="Semester 3">Semester 3</option>
+              <option value="Semester 4">Semester 4</option>
+              <option value="Semester 5">Semester 5</option>
+              <option value="Semester 6">Semester 6</option>
+              <option value="Semester 7">Semester 7</option>
+              <option value="Semester 8">Semester 8</option>
+              <option value="Semester Akhir">Semester Akhir</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar (Cash / TF)</label>
-            <select id="trxMetode" onchange="handleMetodeChange('trx')" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Cash">Cash (Tunai)</option>
-              <option value="Transfer">Transfer (TF)</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Keanggotaan</label>
+            <select id="agtStatus" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Anggota Aktif">Anggota Aktif</option>
+              <option value="Pengurus Inti">Pengurus Inti</option>
+              <option value="Anggota Baru">Anggota Baru</option>
+              <option value="Cuti / Non-Aktif">Cuti / Non-Aktif</option>
             </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Platform / Bank / E-Wallet</label>
-            <select id="trxPlatform" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Tunai Langsung">Tunai Langsung</option>
-              <option value="BCA">BCA</option>
-              <option value="BRI">BRI</option>
-              <option value="Mandiri">Mandiri</option>
-              <option value="BNI">BNI</option>
-              <option value="SeaBank">SeaBank</option>
-              <option value="DANA">DANA</option>
-              <option value="GoPay">GoPay</option>
-              <option value="OVO">OVO</option>
-              <option value="ShopeePay">ShopeePay</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
-            <input type="date" id="trxTanggal" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-            <select id="trxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Konsumsi Kegiatan">Konsumsi Kegiatan</option>
-              <option value="Perlengkapan & Operasional">Perlengkapan & Operasional</option>
-              <option value="Sosial & Santunan">Sosial & Santunan</option>
-              <option value="Sumbangan / Donasi">Sumbangan / Donasi</option>
-              <option value="Denda / Lainnya">Denda / Lainnya</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
-            <input type="number" id="trxNominal" min="1" placeholder="Contoh: 50000" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-          </div>
-
-          <div class="sm:col-span-2 lg:col-span-1">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Jelas</label>
-            <input type="text" id="trxKeterangan" placeholder="Contoh: Snack rapat bulanan" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
 
           <div class="flex items-end">
-            <button type="submit" id="btnSimpanTrx" class="w-full bg-theme text-white font-bold px-4 py-2 rounded-xl text-sm hover:opacity-95 shadow-sm transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Sheets
+            <button type="submit" class="w-full bg-theme text-white font-bold px-4 py-2.5 rounded-xl text-sm hover:opacity-95 shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Tambah Mahasiswa
             </button>
           </div>
         </form>
@@ -1421,6 +1424,7 @@
 
     function renderTagihanAnggota(selectedMonth) {
       const tbody = document.getElementById("tabelTagihanBody");
+      if (!tbody) return;
       const nominalWajib = Number(appState.config.nominalTagihan) || 0;
       let lunasCount = 0;
       let belumCount = 0;
