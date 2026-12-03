@@ -1116,11 +1116,36 @@
           if (rawText.includes("accounts.google.com") || rawText.includes("Sign in")) {
             return { status: "error", message: "Akses Web App Apps Script belum diatur ke 'Anyone' (Siapa saja)." };
           }
-          return { status: "error", message: "Respons server tidak valid." };
+          // Jika POST gagal mengembalikan JSON namun tidak error autentikasi, coba jalur GET fallback
+          return await postViaGetFallback(activeUrl, payload);
         }
       } catch (err) {
-        console.warn("POST ke Google Apps Script gagal:", err);
+        console.warn("POST ke Google Apps Script gagal, mencoba fallback GET:", err);
+        const fallbackRes = await postViaGetFallback(activeUrl, payload);
+        if (fallbackRes) return fallbackRes;
         return { status: "offline_fallback", message: err.message };
+      }
+    }
+
+    async function postViaGetFallback(activeUrl, payload) {
+      try {
+        const params = new URLSearchParams();
+        params.set("action", payload.action || "");
+        params.set("t", String(Date.now()));
+        if (payload.id) params.set("id", String(payload.id));
+        if (payload.data) params.set("data", JSON.stringify(payload.data));
+        if (payload.config) params.set("config", JSON.stringify(payload.config));
+
+        const res = await fetch(`${activeUrl}?${params.toString()}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json;
+      } catch (getErr) {
+        console.warn("Fallback GET ke Google Apps Script juga gagal:", getErr);
+        return null;
       }
     }
 
@@ -1789,8 +1814,11 @@
 
       const btn = document.getElementById("btnSaveEditTrx");
       btn.disabled = true;
+      const originalBtnText = btn.innerHTML;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
       const res = await postToCloud({ action: "editTransaksi", data: updatedData });
       btn.disabled = false;
+      btn.innerHTML = originalBtnText;
 
       if (res && res.status === "success") {
         closeEditTrxModal();
