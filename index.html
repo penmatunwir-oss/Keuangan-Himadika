@@ -588,7 +588,7 @@
                 <th class="py-3 px-3">Semester</th>
                 <th class="py-3 px-3">Status Keanggotaan</th>
                 <th class="py-3 px-3">Nomor WhatsApp</th>
-                <th class="py-3 px-3 text-center">Hapus</th>
+                <th class="py-3 px-3 text-center">Edit / Hapus</th>
               </tr>
             </thead>
             <tbody id="tabelDaftarAnggotaBody" class="divide-y divide-slate-100 text-sm">
@@ -844,6 +844,60 @@
     </div>
   </div>
 
+  <!-- Modal Edit Data Mahasiswa (Tanpa Menghapus) -->
+  <div id="editAnggotaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-theme"></i> Edit Data Mahasiswa
+        </h3>
+        <button onclick="closeEditAnggotaModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditAnggota(event)" class="space-y-3">
+        <input type="hidden" id="editAgtId">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Mahasiswa</label>
+          <input type="text" id="editAgtNama" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+          <input type="tel" id="editAgtWa" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+            <select id="editAgtSemester" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+              <option value="Semester 3">Semester 3</option>
+              <option value="Semester 4">Semester 4</option>
+              <option value="Semester 5">Semester 5</option>
+              <option value="Semester 6">Semester 6</option>
+              <option value="Semester 7">Semester 7</option>
+              <option value="Semester 8">Semester 8</option>
+              <option value="Semester Akhir">Semester Akhir</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Keanggotaan</label>
+            <select id="editAgtStatus" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Anggota Aktif">Anggota Aktif</option>
+              <option value="Pengurus Inti">Pengurus Inti</option>
+              <option value="Anggota Baru">Anggota Baru</option>
+              <option value="Cuti / Non-Aktif">Cuti / Non-Aktif</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditAnggotaModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" id="btnSaveEditAgt" class="flex-1 py-2.5 rounded-xl bg-theme text-white text-sm font-bold hover:opacity-95">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer id="uiFooterText" class="max-w-6xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
     Sistem Kas Digital Khusus Pengurus &bull; Tersinkronisasi Otomatis via Cloud
@@ -934,6 +988,9 @@
           method: "GET",
           redirect: "follow"
         });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
         const json = await res.json();
         if (json.status === "success") {
           appState.config = { ...appState.config, ...json.config };
@@ -949,14 +1006,48 @@
           renderAllViews();
           if (showNotif) showToast("Data & pengaturan berhasil disinkronkan dari Google Sheets!", "success");
         } else {
+          loadDemoFallback();
+          applyConfigToUI();
+          renderAllViews();
           showToast("Gagal memuat data: " + json.message, "error");
         }
       } catch (err) {
-        console.error(err);
-        if (statusText) statusText.textContent = "Gagal Sinkron";
-        showToast("Koneksi Cloud terganggu. Pastikan deployment Apps Script diset ke 'Anyone' (Siapa saja).", "error");
+        console.warn("Fetch ke Google Apps Script gagal/diblokir, beralih ke data lokal:", err);
+        if (statusText) statusText.textContent = "Offline / Demo";
+        if (bannerDetail) {
+          bannerDetail.innerHTML = `<span class="text-amber-700 font-bold">Koneksi langsung ke Google Apps Script gagal/diblokir</span> (sering terjadi di pratinjau sandbox <code>blob:</code> atau jika deployment Apps Script belum diset ke <strong>Anyone</strong>). Aplikasi tetap dapat diuji dengan data lokal, dan akan sinkron penuh saat dibuka langsung di GitHub Pages.`;
+        }
+        loadDemoFallback();
+        applyConfigToUI();
+        renderAllViews();
+        if (showNotif) showToast("Tidak dapat terhubung ke Cloud saat ini. Menggunakan data lokal sementara.", "warning");
       } finally {
         syncIcon.classList.remove("fa-spin");
+      }
+    }
+
+    async function postToCloud(payload) {
+      const activeUrl = getActiveGasUrl();
+      if (activeUrl.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
+        showToast("Harap pasang URL /exec Google Apps Script di index.html terlebih dahulu!", "warning");
+        return null;
+      }
+      try {
+        const res = await fetch(activeUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return await res.json();
+      } catch (err) {
+        console.warn("POST ke Google Apps Script gagal:", err);
+        return { status: "offline_fallback", message: err.message };
       }
     }
 
@@ -1248,7 +1339,10 @@
               <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${escapeHtml(agt.status || "Anggota Aktif")}</span>
             </td>
             <td class="py-3 px-3 text-xs font-mono text-slate-600">${escapeHtml(agt.noWa)}</td>
-            <td class="py-3 px-3 text-center">
+            <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
+              <button onclick="openEditAnggotaModal('${agt.id}')" class="text-teal-600 hover:text-teal-800 p-1.5 rounded-lg hover:bg-teal-50" title="Edit Data Mahasiswa">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
               <button onclick="deleteAnggota('${agt.id}')" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50" title="Hapus Mahasiswa">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
@@ -1640,6 +1734,63 @@
         showToast(`Data mahasiswa ${nama} berhasil disimpan!`, "success");
       } else {
         showToast("Gagal menambah data mahasiswa.", "error");
+      }
+    }
+
+    function openEditAnggotaModal(id) {
+      const agt = appState.anggota.find(a => String(a.id) === String(id));
+      if (!agt) return;
+
+      document.getElementById("editAgtId").value = agt.id;
+      document.getElementById("editAgtNama").value = agt.nama;
+      document.getElementById("editAgtWa").value = agt.noWa;
+      document.getElementById("editAgtSemester").value = agt.semester || "Semester 1";
+      document.getElementById("editAgtStatus").value = agt.status || "Anggota Aktif";
+
+      document.getElementById("editAnggotaModal").classList.remove("hidden");
+    }
+
+    function closeEditAnggotaModal() {
+      document.getElementById("editAnggotaModal").classList.add("hidden");
+    }
+
+    async function submitEditAnggota(e) {
+      e.preventDefault();
+      const id = document.getElementById("editAgtId").value;
+      const nama = document.getElementById("editAgtNama").value.trim();
+      const noWa = document.getElementById("editAgtWa").value.trim();
+      const semester = document.getElementById("editAgtSemester").value;
+      const status = document.getElementById("editAgtStatus").value;
+      if (!nama || !noWa) return;
+
+      const cleanWa = noWa.replace(/[^0-9]/g, "");
+      const formattedWa = cleanWa.startsWith("0") ? "62" + cleanWa.slice(1) : cleanWa;
+
+      if (getActiveGasUrl().includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
+        const idx = appState.anggota.findIndex(a => String(a.id) === String(id));
+        if (idx !== -1) {
+          appState.anggota[idx] = { ...appState.anggota[idx], nama, noWa: formattedWa, semester, status };
+        }
+        closeEditAnggotaModal();
+        renderAllViews();
+        showToast(`Data ${nama} diperbarui (Mode Demo)!`, "success");
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveEditAgt");
+      btn.disabled = true;
+      const res = await postToCloud({
+        action: "saveAnggota",
+        data: { id, nama, noWa: formattedWa, semester, status }
+      });
+      btn.disabled = false;
+
+      if (res && res.status === "success") {
+        closeEditAnggotaModal();
+        await fetchAllData(false);
+        showToast(`Data mahasiswa ${nama} berhasil diperbarui!`, "success");
+      } else {
+        showToast("Gagal memperbarui data mahasiswa.", "error");
       }
     }
 
