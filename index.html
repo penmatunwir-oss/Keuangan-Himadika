@@ -408,12 +408,12 @@
         <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
           <i class="fa-solid fa-pen-to-square text-theme"></i> Catat Pengeluaran atau Pemasukan Tambahan
         </h3>
-        <p class="text-xs text-slate-500 mb-4">Gunakan form ini untuk pengeluaran kas (konsumsi, perlengkapan, santunan) atau pemasukan non-iuran (donasi, sponsor, denda).</p>
+        <p class="text-xs text-slate-500 mb-4">Gunakan form ini untuk pengeluaran kas atau pemasukan non-iuran. Kategori bisa dipilih dari daftar maupun diketik sendiri.</p>
 
         <form onsubmit="submitTransaksi(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi</label>
-            <select id="trxJenis" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <select id="trxJenis" onchange="syncKategoriOptions()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
               <option value="Keluar">Dana Keluar (Pengeluaran)</option>
               <option value="Masuk">Dana Masuk (Donasi / Lainnya)</option>
             </select>
@@ -450,14 +450,9 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-            <select id="trxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Konsumsi Kegiatan">Konsumsi Kegiatan</option>
-              <option value="Perlengkapan & Operasional">Perlengkapan & Operasional</option>
-              <option value="Sosial & Santunan">Sosial & Santunan</option>
-              <option value="Sumbangan / Donasi">Sumbangan / Donasi</option>
-              <option value="Denda / Lainnya">Denda / Lainnya</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori (Bisa Pilih / Ketik Sendiri)</label>
+            <input type="text" id="trxKategori" list="kategoriDatalist" placeholder="Pilih atau ketik kategori..." required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <datalist id="kategoriDatalist"></datalist>
           </div>
 
           <div>
@@ -504,7 +499,7 @@
                 <th class="py-3 px-3">Keterangan</th>
                 <th class="py-3 px-3 text-right text-emerald-700">Masuk</th>
                 <th class="py-3 px-3 text-right text-rose-700">Keluar</th>
-                <th class="py-3 px-3 text-center">Hapus</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="tabelSemuaTrxBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -538,9 +533,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-extrabold text-teal-950 flex items-center gap-2">
-              <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas (Tanggal Bisa Diatur Manual)
+              <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas (Mendukung Bayar Penuh & Kurang Bayar / Cicilan)
             </h3>
-            <p class="text-xs text-teal-800/80">Ketik nama atau inisial anggota, pilih metode Cash/TF & platformnya, atur tanggal pembayaran, lalu simpan.</p>
+            <p class="text-xs text-teal-800/80">Ketik nama atau inisial anggota, pilih metode Cash/TF & platformnya. Jika bayar kurang dari tagihan, sisa otomatis tercatat sebagai kurang bayar.</p>
           </div>
           <button onclick="switchTab('anggota')" class="text-xs font-bold text-teal-800 hover:text-teal-950 underline self-start sm:self-center">
             + Kelola / Tambah Anggota Baru
@@ -583,7 +578,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-teal-900 mb-1">Nominal Bayar (Rp)</label>
-            <input type="number" id="quickKasNominal" min="1" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="number" id="quickKasNominal" oninput="updateQuickKasPreview()" min="1" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
           <div class="flex items-end">
             <button type="submit" id="btnQuickKas" class="w-full bg-theme text-white font-bold px-4 py-2.5 rounded-xl text-sm hover:opacity-95 shadow-sm transition flex items-center justify-center gap-1.5">
@@ -591,13 +586,17 @@
             </button>
           </div>
         </form>
+        <div id="quickKasInfoBar" class="mt-3 text-xs font-semibold text-teal-900 bg-white/80 border border-teal-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span id="quickKasStatusText">Pilih anggota untuk melihat status tagihan & sisa kekurangan bulan ini.</span>
+          <span id="quickKasPreviewBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Siap Input</span>
+        </div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Status Pembayaran Anggota (<span id="lblBulanTagihan">-</span>)</h3>
-            <p class="text-xs text-slate-500">Hijau berarti sudah lunas bulan ini, merah berarti masih ada tagihan.</p>
+            <p class="text-xs text-slate-500">Hijau berarti sudah lunas, kuning berarti cicilan/kurang bayar, merah berarti belum bayar sama sekali.</p>
           </div>
           <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-center">
             Sudah Lunas: <span id="countLunas" class="text-emerald-600 font-bold">0</span> |
@@ -788,7 +787,7 @@
           </div>
 
           <div class="sm:col-span-2 pt-2">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-theme border-b border-slate-100 pb-1.5">2. Ketentuan Kas, Jatuh Tempo & Keamanan</h4>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-theme border-b border-slate-100 pb-1.5">2. Ketentuan Kas, Jatuh Tempo & Kategori Bebas Edit</h4>
           </div>
 
           <div>
@@ -799,6 +798,18 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Teks Footer / Keterangan Bawah Web</label>
             <input type="text" id="cfgFooterText" placeholder="Contoh: Sistem Kas Resmi HIMADIKA" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
+          <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200/80">
+            <label class="block text-xs font-bold text-emerald-950 mb-1">Daftar Kategori Pemasukan (Pisahkan dengan koma)</label>
+            <input type="text" id="cfgKatMasuk" placeholder="Sumbangan / Donasi, Sponsor Kegiatan, Denda / Lainnya" class="w-full border border-emerald-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <p class="text-[11px] text-emerald-800 mt-1">Bisa Anda edit sendiri sesuka hati kapan saja.</p>
+          </div>
+
+          <div class="bg-rose-50/60 p-3.5 rounded-xl border border-rose-200/80">
+            <label class="block text-xs font-bold text-rose-950 mb-1">Daftar Kategori Pengeluaran (Pisahkan dengan koma)</label>
+            <input type="text" id="cfgKatKeluar" placeholder="Konsumsi Kegiatan, Perlengkapan & Operasional, Sosial & Santunan, Lainnya" class="w-full border border-rose-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-rose-600 focus:outline-none">
+            <p class="text-[11px] text-rose-800 mt-1">Bisa Anda edit sendiri sesuka hati kapan saja.</p>
           </div>
 
           <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/80">
@@ -858,12 +869,12 @@
       </div>
       <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-200/70">
-          <p class="font-bold text-teal-950 mb-1">1. Mencatat Iuran Kas Anggota</p>
-          <p>Klik kartu <strong>Catat Iuran Kas</strong>, ketik nama atau inisial anggota, lalu simpan atau klik tombol hijau <strong>Bayar Lunas</strong>.</p>
+          <p class="font-bold text-teal-950 mb-1">1. Mencatat Iuran Kas & Kurang Bayar</p>
+          <p>Klik kartu <strong>Catat Iuran Kas</strong>, ketik nama atau inisial anggota. Jika bayar kurang dari tagihan, sisa otomatis muncul sebagai <strong>Kurang Bayar</strong> dan dapat dilunasi lewat tombol <strong>Bayar Sisa</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200/70">
-          <p class="font-bold text-rose-950 mb-1">2. Mencatat Pengeluaran / Uang Keluar</p>
-          <p>Klik kartu <strong>Catat Pengeluaran</strong>, pilih jenis <em>Dana Keluar</em>, isi nominal dan keterangannya, lalu klik <strong>Simpan</strong>.</p>
+          <p class="font-bold text-rose-950 mb-1">2. Mencatat Pengeluaran & Kategori Bebas Edit</p>
+          <p>Klik kartu <strong>Catat Pengeluaran</strong>, pilih atau ketik sendiri nama kategori, isi nominal dan keterangannya, lalu klik <strong>Simpan</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
           <p class="font-bold text-emerald-950 mb-1">3. Kirim Laporan & Tagihan ke WhatsApp</p>
@@ -922,7 +933,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-            <input type="text" id="editTrxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="text" id="editTrxKategori" list="kategoriDatalist" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
@@ -1020,7 +1031,9 @@
         tanggalJatuhTempo: "10",
         namaBendahara: "Bendahara Kas",
         infoRekening: "BCA 1234567890 a.n Bendahara",
-        catatanPengumuman: "Mohon lakukan pembayaran kas tepat waktu sebelum tanggal jatuh tempo setiap bulannya."
+        catatanPengumuman: "Mohon lakukan pembayaran kas tepat waktu sebelum tanggal jatuh tempo setiap bulannya.",
+        kategoriMasukCustom: "Sumbangan / Donasi, Sponsor Kegiatan, Denda / Lainnya",
+        kategoriKeluarCustom: "Konsumsi Kegiatan, Perlengkapan & Operasional, Sosial & Santunan, Lainnya"
       },
       transaksi: [],
       anggota: []
@@ -1037,6 +1050,8 @@
       const qKasTgl = document.getElementById("quickKasTanggal");
       if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
 
+      syncKategoriOptions(true);
+
       setTimeout(() => {
         const pinEl = document.getElementById("gatePinInput");
         if (pinEl) pinEl.focus();
@@ -1044,6 +1059,31 @@
 
       fetchAllData(false);
     };
+
+    function getParsedCategories(type) {
+      const cfg = appState.config || {};
+      const raw = type === "Masuk"
+        ? (cfg.kategoriMasukCustom || "Sumbangan / Donasi, Sponsor Kegiatan, Denda / Lainnya")
+        : (cfg.kategoriKeluarCustom || "Konsumsi Kegiatan, Perlengkapan & Operasional, Sosial & Santunan, Lainnya");
+      return String(raw)
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncKategoriOptions(forceDefault = false) {
+      const jenisEl = document.getElementById("trxJenis");
+      const katInput = document.getElementById("trxKategori");
+      const datalist = document.getElementById("kategoriDatalist");
+      if (!jenisEl || !katInput || !datalist) return;
+
+      const list = getParsedCategories(jenisEl.value);
+      datalist.innerHTML = list.map(k => `<option value="${escapeHtml(k)}"></option>`).join("");
+
+      if (forceDefault || !katInput.value.trim()) {
+        katInput.value = list[0] || "";
+      }
+    }
 
     function unlockGate() {
       const inputVal = (document.getElementById("gatePinInput").value || "").trim();
@@ -1240,6 +1280,8 @@
       document.getElementById("cfgThemeColor").value = cfg.themeColor || "#0f766e";
       document.getElementById("cfgBgColor").value = cfg.bgColor || "#f8fafc";
       document.getElementById("cfgFooterText").value = cfg.footerText || "";
+      document.getElementById("cfgKatMasuk").value = cfg.kategoriMasukCustom || "Sumbangan / Donasi, Sponsor Kegiatan, Denda / Lainnya";
+      document.getElementById("cfgKatKeluar").value = cfg.kategoriKeluarCustom || "Konsumsi Kegiatan, Perlengkapan & Operasional, Sosial & Santunan, Lainnya";
       document.getElementById("cfgPin").value = cfg.adminPin || "1234";
       document.getElementById("cfgNominalTagihan").value = nominalWajib;
       document.getElementById("cfgJatuhTempo").value = tglJatuhTempo;
@@ -1247,6 +1289,7 @@
       document.getElementById("cfgRekening").value = cfg.infoRekening || "";
       document.getElementById("cfgPengumuman").value = cfg.catatanPengumuman || "";
 
+      syncKategoriOptions(true);
       checkDueDateWarning(tglJatuhTempo);
     }
 
@@ -1512,14 +1555,22 @@
           .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
 
         const isLunas = totalBayarBulanIni >= nominalWajib && nominalWajib > 0;
+        const isKurangBayar = totalBayarBulanIni > 0 && totalBayarBulanIni < nominalWajib;
         const sisaTagihan = Math.max(0, nominalWajib - totalBayarBulanIni);
 
         if (isLunas) lunasCount++;
         else belumCount++;
 
-        const statusBadge = isLunas
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Lunas (${formatRupiah(totalBayarBulanIni)})</span>`
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700"><i class="fa-solid fa-clock"></i> Kurang ${formatRupiah(sisaTagihan)}</span>`;
+        let statusBadge = "";
+        if (isLunas) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-circle-check"></i> Lunas (${formatRupiah(totalBayarBulanIni)})</span>`;
+        } else if (isKurangBayar) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-circle-half-stroke"></i> Kurang Bayar ${formatRupiah(sisaTagihan)} (Masuk ${formatRupiah(totalBayarBulanIni)})</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700"><i class="fa-solid fa-clock"></i> Belum Bayar (${formatRupiah(sisaTagihan)})</span>`;
+        }
+
+        const aksiLabel = isKurangBayar ? "Bayar Sisa" : "Bayar Lunas";
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
@@ -1536,8 +1587,8 @@
                 <button onclick="sendPersonalTagihanWA('${escapeHtml(agt.nama)}', '${escapeHtml(agt.noWa)}', ${sisaTagihan})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
                   <i class="fa-brands fa-whatsapp"></i> Tagih WA
                 </button>
-                <button onclick="quickBayarKas('${escapeHtml(agt.nama)}', ${sisaTagihan})" class="bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
-                  <i class="fa-solid fa-check"></i> Bayar Lunas
+                <button onclick="quickBayarKas('${escapeHtml(agt.nama)}', ${sisaTagihan})" class="${isKurangBayar ? "bg-amber-600 hover:bg-amber-700" : "bg-teal-600 hover:bg-teal-700"} text-white px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition">
+                  <i class="fa-solid fa-check"></i> ${aksiLabel}
                 </button>
               ` : `
                 <span class="text-xs text-emerald-600 font-semibold">Terbayar</span>
@@ -1651,6 +1702,7 @@
 
       if (!nama) {
         nominalEl.value = nominalWajib > 0 ? nominalWajib : "";
+        updateQuickKasPreview();
         return;
       }
 
@@ -1660,6 +1712,47 @@
 
       const sisa = Math.max(0, nominalWajib - totalBayarBulanIni);
       nominalEl.value = sisa > 0 ? sisa : nominalWajib;
+      updateQuickKasPreview();
+    }
+
+    function updateQuickKasPreview() {
+      const namaEl = document.getElementById("quickKasAnggota");
+      const nominalEl = document.getElementById("quickKasNominal");
+      const statusText = document.getElementById("quickKasStatusText");
+      const badge = document.getElementById("quickKasPreviewBadge");
+      if (!namaEl || !nominalEl || !statusText || !badge) return;
+
+      const nama = namaEl.value;
+      const nominalInput = Number(nominalEl.value) || 0;
+      const nominalWajib = Number(appState.config.nominalTagihan) || 0;
+      const selectedMonth = document.getElementById("filterBulan").value;
+
+      if (!nama) {
+        statusText.textContent = "Pilih anggota untuk melihat status tagihan & sisa kekurangan bulan ini.";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600";
+        badge.textContent = "Siap Input";
+        return;
+      }
+
+      const sudahBayar = appState.transaksi
+        .filter(t => t.jenis === "Masuk" && t.namaAnggota === nama && (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))))
+        .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
+
+      const sisaSebelumInput = Math.max(0, nominalWajib - sudahBayar);
+      const sisaSetelahInput = Math.max(0, sisaSebelumInput - nominalInput);
+
+      statusText.innerHTML = `<strong>${escapeHtml(nama)}</strong>: Sudah masuk <strong>${formatRupiah(sudahBayar)}</strong> dari <strong>${formatRupiah(nominalWajib)}</strong> (Sisa tagihan: <strong>${formatRupiah(sisaSebelumInput)}</strong>).`;
+
+      if (nominalInput > 0 && nominalInput < sisaSebelumInput) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800";
+        badge.textContent = `Kurang Bayar (Sisa ${formatRupiah(sisaSetelahInput)})`;
+      } else if (nominalInput >= sisaSebelumInput && sisaSebelumInput > 0) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700";
+        badge.textContent = "Akan Lunas";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800";
+        badge.textContent = "Sudah Lunas";
+      }
     }
 
     function handleMetodeChange(prefix) {
@@ -1695,6 +1788,17 @@
       const metode = customMetode || (document.getElementById("quickKasMetode") ? document.getElementById("quickKasMetode").value : "Cash");
       const platform = customPlatform || (document.getElementById("quickKasPlatform") ? document.getElementById("quickKasPlatform").value : "Tunai Langsung");
       const namaBulan = formatNamaBulan(selectedMonth);
+      const nominalWajib = Number(appState.config.nominalTagihan) || 0;
+
+      const sudahBayarSebelumnya = appState.transaksi
+        .filter(t => t.jenis === "Masuk" && t.namaAnggota === namaAnggota && (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))))
+        .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
+
+      const sisaSebelumnya = Math.max(0, nominalWajib - sudahBayarSebelumnya);
+      const sisaSetelahnya = Math.max(0, sisaSebelumnya - nominal);
+      const statusLabel = (nominalWajib > 0 && sisaSetelahnya > 0)
+        ? `Kurang Bayar - Sisa ${formatRupiah(sisaSetelahnya)}`
+        : "Lunas";
 
       const newTrx = {
         tanggal: tanggalBayar,
@@ -1705,7 +1809,7 @@
         kategori: "Iuran Kas Wajib",
         namaAnggota: namaAnggota,
         nominal: nominal,
-        keterangan: `Pembayaran kas ${namaBulan} - ${namaAnggota} (${metode} - ${platform})`
+        keterangan: `Pembayaran kas ${namaBulan} - ${namaAnggota} [${statusLabel}] (${metode} - ${platform})`
       };
 
       if (getActiveGasUrl().includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
@@ -1716,7 +1820,7 @@
           keluar: 0
         });
         renderAllViews();
-        showToast(`Pembayaran kas ${namaAnggota} (${metode} • ${platform}) dicatat (Mode Demo)!`, "success");
+        showToast(`Kas ${namaAnggota} (${statusLabel}) dicatat (Mode Demo)!`, "success");
         return;
       }
 
@@ -1724,7 +1828,7 @@
       const res = await postToCloud({ action: "addTransaksi", data: newTrx });
       if (res && res.status === "success") {
         await fetchAllData(false);
-        showToast(`Pembayaran kas ${namaAnggota} berhasil disimpan!`, "success");
+        showToast(`Pembayaran kas ${namaAnggota} (${statusLabel}) berhasil disimpan!`, "success");
       } else {
         showToast("Gagal menyimpan pembayaran kas.", "error");
       }
@@ -1736,7 +1840,7 @@
       const metode = document.getElementById("trxMetode").value || "Cash";
       const platform = document.getElementById("trxPlatform").value || "Tunai Langsung";
       const tanggal = document.getElementById("trxTanggal").value;
-      const kategori = document.getElementById("trxKategori").value;
+      const kategori = document.getElementById("trxKategori").value.trim() || "Lainnya";
       const nominal = Number(document.getElementById("trxNominal").value) || 0;
       const rawKeterangan = document.getElementById("trxKeterangan").value.trim();
 
@@ -1771,6 +1875,7 @@
         });
         e.target.reset();
         document.getElementById("trxTanggal").value = tanggal;
+        syncKategoriOptions(true);
         renderAllViews();
         showToast("Transaksi berhasil dicatat (Mode Demo)!", "success");
         return;
@@ -1784,6 +1889,7 @@
       if (res && res.status === "success") {
         e.target.reset();
         document.getElementById("trxTanggal").value = tanggal;
+        syncKategoriOptions(true);
         await fetchAllData(false);
         showToast("Transaksi berhasil disimpan ke Google Sheets!", "success");
       } else {
@@ -2029,6 +2135,8 @@
         themeColor: document.getElementById("cfgThemeColor").value,
         bgColor: document.getElementById("cfgBgColor").value,
         footerText: document.getElementById("cfgFooterText").value.trim(),
+        kategoriMasukCustom: document.getElementById("cfgKatMasuk").value.trim() || "Sumbangan / Donasi, Sponsor Kegiatan, Denda / Lainnya",
+        kategoriKeluarCustom: document.getElementById("cfgKatKeluar").value.trim() || "Konsumsi Kegiatan, Perlengkapan & Operasional, Sosial & Santunan, Lainnya",
         adminPin: document.getElementById("cfgPin").value.trim() || "1234",
         nominalTagihan: String(document.getElementById("cfgNominalTagihan").value || 0),
         tanggalJatuhTempo: String(document.getElementById("cfgJatuhTempo").value || 10),
@@ -2199,3 +2307,7 @@
   </script>
 </body>
 </html>
+```
+eof
+
+File `index.html` sudah diperbaiki menjadi kode HTML utuh lengkap dengan fitur **Kurang Bayar / Bayar Sisa** serta **Kategori Pemasukan & Pengeluaran yang bisa diedit sendiri**.
