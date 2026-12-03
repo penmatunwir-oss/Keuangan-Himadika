@@ -4,11 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kas Digital Terpadu - Cloud System</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, Poppins, Plus Jakarta Sans, Roboto, Montserrat, Playfair Display -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
@@ -31,7 +28,6 @@
     .border-theme {
       border-color: var(--primary-color) !important;
     }
-    /* Custom Scrollbar untuk tabel di layar kecil */
     .table-scroll::-webkit-scrollbar {
       height: 6px;
     }
@@ -43,24 +39,17 @@
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
-  <!-- ===================================================================== -->
-  <!-- KONFIGURASI URL GOOGLE APPS SCRIPT (/exec)                            -->
-  <!-- Tempelkan URL /exec Anda pada variabel GAS_WEB_APP_URL di bagian JS   -->
-  <!-- ===================================================================== -->
-
-  <!-- Toast / Notifikasi Melayang (Pengganti alert) -->
+  <!-- Toast / Notifikasi Melayang -->
   <div id="toastBox" class="fixed top-4 right-4 z-[60] hidden max-w-sm w-full bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-300">
     <i id="toastIcon" class="fa-solid fa-circle-info text-teal-400 text-lg"></i>
     <div id="toastText" class="text-sm font-medium flex-1">Pesan sistem</div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- GERBANG MASUK EKSKLUSIF BENDAHARA & KETUA (LOCK SCREEN)               -->
-  <!-- ===================================================================== -->
+  <!-- Gerbang Masuk Eksklusif Bendahara & Ketua -->
   <div id="loginGateScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 text-center relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-2 bg-theme"></div>
-      
+
       <div id="gateLogoContainer" class="w-16 h-16 rounded-2xl bg-teal-50 text-theme mx-auto flex items-center justify-center shadow-inner overflow-hidden">
         <i id="gateLogoIcon" class="fa-solid fa-vault text-3xl"></i>
         <img id="gateLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1.5" onerror="this.classList.add('hidden'); document.getElementById('gateLogoIcon').classList.remove('hidden');">
@@ -101,43 +90,39 @@
     </div>
   </div>
 
-  <!-- Header Utama (Dinamis dari Google Sheets) -->
+  <!-- Header Utama -->
   <header class="bg-theme text-white shadow-md transition-colors duration-300">
     <div class="max-w-6xl mx-auto px-4 py-5 sm:py-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-3">
-            <div id="headerLogoContainer" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-sm shrink-0 overflow-hidden border border-white/20">
-              <i id="headerLogoIcon" class="fa-solid fa-wallet text-2xl"></i>
-              <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1 bg-white rounded-xl" onerror="this.classList.add('hidden'); document.getElementById('headerLogoIcon').classList.remove('hidden');">
-            </div>
-            <div>
-              <h1 id="uiTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">KAS DIGITAL TERPADU</h1>
-              <p id="uiSubtitle" class="text-xs sm:text-sm text-white/85">Transparansi Keuangan, Tagihan & Laporan Real-Time</p>
-            </div>
+        <div class="flex items-center gap-3">
+          <div id="headerLogoContainer" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-sm shrink-0 overflow-hidden border border-white/20">
+            <i id="headerLogoIcon" class="fa-solid fa-wallet text-2xl"></i>
+            <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1 bg-white rounded-xl" onerror="this.classList.add('hidden'); document.getElementById('headerLogoIcon').classList.remove('hidden');">
+          </div>
+          <div>
+            <h1 id="uiTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">KAS DIGITAL TERPADU</h1>
+            <p id="uiSubtitle" class="text-xs sm:text-sm text-white/85">Transparansi Keuangan, Tagihan & Laporan Real-Time</p>
           </div>
         </div>
 
-        <!-- Tombol Sinkronisasi & Mode Admin -->
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-          <button onclick="toggleGuideModal(true)" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Cara Menggunakan Aplikasi">
+          <button onclick="toggleGuideModal(true)" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
             <i class="fa-solid fa-circle-question"></i>
             <span>Panduan</span>
           </button>
 
-          <button onclick="fetchAllData(true)" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Segarkan Data dari Cloud">
+          <button onclick="fetchAllData(true)" class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
             <i id="syncIcon" class="fa-solid fa-rotate"></i>
             <span id="cloudStatusText">Sinkron Cloud</span>
           </button>
 
-          <button onclick="lockApp()" class="bg-rose-500/90 hover:bg-rose-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition" title="Kunci Layar">
+          <button onclick="lockApp()" class="bg-rose-500/90 hover:bg-rose-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
             <i class="fa-solid fa-lock"></i>
             <span>Kunci Aplikasi</span>
           </button>
         </div>
       </div>
 
-      <!-- Pengumuman / Info Rekening dari Cloud -->
       <div class="mt-4 bg-black/15 rounded-xl p-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-white/10">
         <div class="flex items-start sm:items-center gap-2">
           <i class="fa-solid fa-bullhorn mt-0.5 sm:mt-0 text-amber-300"></i>
@@ -150,7 +135,7 @@
     </div>
   </header>
 
-  <!-- Navigasi Tab Responsif -->
+  <!-- Navigasi Tab -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-6xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar">
       <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn flex-1 sm:flex-none px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-theme text-theme whitespace-nowrap flex items-center justify-center gap-2">
@@ -174,7 +159,7 @@
   <!-- Konten Utama -->
   <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-    <!-- Panel Aksi Cepat 1-Klik Untuk Bendahara & Ketua -->
+    <!-- Panel Aksi Cepat -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <button onclick="switchTab('tagihan')" class="bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-300 p-4 rounded-2xl shadow-sm text-left transition group flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
@@ -208,7 +193,7 @@
 
       <button onclick="switchTab('pengaturan')" class="bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-300 p-4 rounded-2xl shadow-sm text-left transition group flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-          <i class="fa-solid fa-gear text-lg"></i>
+          <i class="fa-solid fa-sliders text-lg"></i>
         </div>
         <div>
           <div class="text-xs sm:text-sm font-extrabold text-slate-900">Atur Ketentuan</div>
@@ -217,90 +202,77 @@
       </button>
     </div>
 
-    <!-- Filter Bulan Global -->
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-teal-50 text-theme flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-calendar-days text-base"></i>
-        </div>
-        <div>
-          <h2 class="text-sm font-bold text-slate-800">Pilih Bulan Laporan & Tagihan</h2>
-          <p class="text-xs text-slate-500">Batas bayar tiap tanggal <strong id="lblJatuhTempo" class="text-slate-800">10</strong> (Pengingat otomatis muncul 3 hari sebelumnya)</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <input type="month" id="filterBulan" onchange="renderAllViews()" class="w-full sm:w-auto border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
-        <button onclick="shareMonthlyReportWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
-          <i class="fa-brands fa-whatsapp text-base"></i>
-          <span>Kirim Laporan ke WA</span>
-        </button>
-      </div>
-    </div>
-
     <!-- =================================================================== -->
-    <!-- TAB 1: DASHBOARD RINGKASAN & LAPORAN KEUANGAN                       -->
+    <!-- TAB 1: RINGKASAN KAS & LAPORAN BULANAN                              -->
     <!-- =================================================================== -->
     <section id="view-dashboard" class="space-y-6">
-      <!-- Kartu Total Keseluruhan Dana (Semua Waktu) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-theme flex items-center justify-center text-lg">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <div>
+            <label for="filterBulan" class="text-xs font-semibold text-slate-500 block">Pilih Bulan Laporan & Tagihan</label>
+            <span class="text-xs text-slate-400">Batas bayar tiap tanggal <strong id="lblJatuhTempo">10</strong> (Pengingat otomatis muncul 3 hari sebelumnya)</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="month" id="filterBulan" onchange="renderAllViews()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <button onclick="shareMonthlyReportWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Kirim Laporan ke WA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kartu Total Keseluruhan Dana -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-md flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-slate-300 text-xs font-bold uppercase tracking-wider">
-              <span>Sisa Uang Kas Saat Ini</span>
-              <i class="fa-solid fa-vault text-teal-400 text-base"></i>
-            </div>
-            <div id="statTotalSaldo" class="text-2xl sm:text-3xl font-extrabold mt-2 tracking-tight">Rp 0</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>Total Keseluruhan Dana</span>
+            <i class="fa-solid fa-vault text-theme text-base"></i>
           </div>
-          <p class="text-xs text-slate-300 mt-3 pt-2 border-t border-white/10">Total keseluruhan uang masuk dikurangi seluruh uang keluar</p>
+          <div id="statTotalSaldo" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rp 0</div>
+          <p class="text-xs text-slate-400 mt-1">Akumulasi saldo kas bersih seluruh waktu</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
-              <span>Total Semua Pemasukan</span>
-              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i class="fa-solid fa-arrow-trend-up"></i>
-              </span>
-            </div>
-            <div id="statTotalMasuk" class="text-2xl font-extrabold text-emerald-600 mt-2">Rp 0</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>Total Seluruh Pemasukan</span>
+            <i class="fa-solid fa-arrow-trend-up text-emerald-600 text-base"></i>
           </div>
-          <p class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">Khusus bulan terpilih: <strong id="statBulanMasuk" class="text-emerald-700">Rp 0</strong></p>
+          <div id="statTotalMasuk" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">Rp 0</div>
+          <p class="text-xs text-slate-400 mt-1">Gabungan iuran kas & dana masuk lainnya</p>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-slate-500 text-xs font-bold uppercase tracking-wider">
-              <span>Total Semua Pengeluaran</span>
-              <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                <i class="fa-solid fa-arrow-trend-down"></i>
-              </span>
-            </div>
-            <div id="statTotalKeluar" class="text-2xl font-extrabold text-rose-600 mt-2">Rp 0</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between text-rose-700 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>Total Seluruh Pengeluaran</span>
+            <i class="fa-solid fa-arrow-trend-down text-rose-600 text-base"></i>
           </div>
-          <p class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">Khusus bulan terpilih: <strong id="statBulanKeluar" class="text-rose-700">Rp 0</strong></p>
+          <div id="statTotalKeluar" class="text-2xl sm:text-3xl font-extrabold text-rose-600">Rp 0</div>
+          <p class="text-xs text-slate-400 mt-1">Akumulasi dana keluar / belanja kegiatan</p>
         </div>
       </div>
 
       <!-- Rincian Total Masing-Masing Pemasukan -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Sumber Dana Masuk (Per Kategori)</h3>
-            <p class="text-xs text-slate-500">Menampilkan total uang yang terkumpul dari masing-masing jenis pemasukan</p>
+            <h2 class="text-base font-bold text-slate-900">Total Masing-Masing Pemasukan</h2>
+            <p class="text-xs text-slate-500">Rincian akumulasi dana masuk per sumber/kategori</p>
           </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700">Total Akumulasi</span>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Akumulasi</span>
         </div>
-        <div id="kategoriPemasukanGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <!-- Diisi via JS -->
-        </div>
+        <div id="kategoriPemasukanGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- Tabel Buku Kas Bulan Terpilih (Kolom Keterangan, Masuk, Keluar) -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <!-- Tabel Buku Kas Terpisah Bulan Terpilih -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Catatan Keluar & Masuk Bulan <span id="lblBulanAktif" class="text-theme">-</span></h3>
-            <p class="text-xs text-slate-500">Setiap transaksi dicatat lengkap dengan keterangan, nominal masuk, dan nominal keluar</p>
+            <h3 class="text-base font-extrabold text-slate-900">Buku Kas Terpisah Bulan <span id="lblBulanAktif" class="text-theme">-</span></h3>
+            <p class="text-xs text-slate-500">Dipisahkan rapi antara Pemasukan Uang Kas, Pemasukan Lainnya, Pengeluaran, dan kategori Lainnya</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="switchTab('tagihan')" class="bg-theme text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:opacity-90 transition">
@@ -312,31 +284,126 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto table-scroll">
-          <table class="w-full text-left border-collapse min-w-[720px]">
-            <thead>
-              <tr class="bg-slate-50 border-y border-slate-200 text-xs font-bold text-slate-600 uppercase">
-                <th class="py-3 px-3">Tanggal</th>
-                <th class="py-3 px-3">Kategori</th>
-                <th class="py-3 px-3">Keterangan</th>
-                <th class="py-3 px-3 text-right text-emerald-700">Masuk</th>
-                <th class="py-3 px-3 text-right text-rose-700">Keluar</th>
-                <th class="py-3 px-3 text-center">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="tabelDashboardBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi via JS -->
-            </tbody>
-          </table>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200/90">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-emerald-100">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">
+                  <i class="fa-solid fa-coins"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm font-extrabold text-emerald-950">1. Pemasukan Uang Kas</h4>
+                  <p class="text-[11px] text-emerald-700">Iuran kas wajib anggota bulan ini</p>
+                </div>
+              </div>
+              <span id="subTotalKasBulan" class="text-xs sm:text-sm font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Rp 0</span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-emerald-50/60 border-y border-emerald-100 text-[11px] font-bold text-emerald-900 uppercase">
+                    <th class="py-2 px-2.5">Tanggal</th>
+                    <th class="py-2 px-2.5">Keterangan</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">Masuk</th>
+                    <th class="py-2 px-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKasBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-teal-200/90">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-teal-100">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-bold">
+                  <i class="fa-solid fa-hand-holding-heart"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm font-extrabold text-teal-950">2. Pemasukan Lainnya</h4>
+                  <p class="text-[11px] text-teal-700">Donasi, sponsor, atau dana masuk non-iuran</p>
+                </div>
+              </div>
+              <span id="subTotalMasukLainBulan" class="text-xs sm:text-sm font-extrabold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Rp 0</span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-teal-50/60 border-y border-teal-100 text-[11px] font-bold text-teal-900 uppercase">
+                    <th class="py-2 px-2.5">Tanggal</th>
+                    <th class="py-2 px-2.5">Keterangan</th>
+                    <th class="py-2 px-2.5 text-right text-emerald-700">Masuk</th>
+                    <th class="py-2 px-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelMasukLainBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-rose-200/90">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-rose-100">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-sm font-bold">
+                  <i class="fa-solid fa-receipt"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm font-extrabold text-rose-950">3. Pengeluaran</h4>
+                  <p class="text-[11px] text-rose-700">Belanja konsumsi, perlengkapan & operasional</p>
+                </div>
+              </div>
+              <span id="subTotalKeluarBulan" class="text-xs sm:text-sm font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">Rp 0</span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-rose-50/60 border-y border-rose-100 text-[11px] font-bold text-rose-900 uppercase">
+                    <th class="py-2 px-2.5">Tanggal</th>
+                    <th class="py-2 px-2.5">Keterangan</th>
+                    <th class="py-2 px-2.5 text-right text-rose-700">Keluar</th>
+                    <th class="py-2 px-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKeluarBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200/90">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-100">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">
+                  <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm font-extrabold text-amber-950">4. Lainnya</h4>
+                  <p class="text-[11px] text-amber-800">Denda, catatan khusus, atau mutasi lainnya</p>
+                </div>
+              </div>
+              <span id="subTotalLainnyaBulan" class="text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg">Rp 0</span>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr class="bg-amber-50/60 border-y border-amber-100 text-[11px] font-bold text-amber-900 uppercase">
+                    <th class="py-2 px-2.5">Tanggal</th>
+                    <th class="py-2 px-2.5">Keterangan</th>
+                    <th class="py-2 px-2.5 text-right text-slate-700">Masuk / Keluar</th>
+                    <th class="py-2 px-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelLainnyaBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: MASUK & KELUAR LAINNYA (NON-IURAN WAJIB)                     -->
+    <!-- TAB 2: MASUK & KELUAR LAINNYA                                       -->
     <!-- =================================================================== -->
     <section id="view-transaksi" class="hidden space-y-6">
-      <!-- Form Input Transaksi Lainnya -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
           <i class="fa-solid fa-pen-to-square text-theme"></i> Catat Pengeluaran atau Pemasukan Tambahan
@@ -411,7 +478,6 @@
         </form>
       </div>
 
-      <!-- Riwayat Seluruh Transaksi & Filter -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
@@ -441,9 +507,7 @@
                 <th class="py-3 px-3 text-center">Hapus</th>
               </tr>
             </thead>
-            <tbody id="tabelSemuaTrxBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi via JS -->
-            </tbody>
+            <tbody id="tabelSemuaTrxBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -453,7 +517,6 @@
     <!-- TAB 3: PEMBAYARAN KAS RINGKAS, TAGIHAN ANGGOTA & KIRIM WA           -->
     <!-- =================================================================== -->
     <section id="view-tagihan" class="hidden space-y-6">
-      <!-- Info Status Jatuh Tempo & Tombol Rekap Tagihan ke Grup WA -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
@@ -461,7 +524,7 @@
             <h3 class="text-base font-bold text-slate-900">Pembayaran & Tagihan Kas Bulanan</h3>
           </div>
           <p class="text-xs sm:text-sm text-slate-600">
-            Iuran Wajib: <strong id="lblNominalWajib" class="text-slate-900">Rp 0</strong> / bulan &bull; 
+            Iuran Wajib: <strong id="lblNominalWajib" class="text-slate-900">Rp 0</strong> / bulan &bull;
             Batas Akhir: Tanggal <strong id="lblBatasAkhir" class="text-rose-600">10</strong> setiap bulan.
           </p>
         </div>
@@ -471,14 +534,13 @@
         </button>
       </div>
 
-      <!-- PANEL INPUT PEMBAYARAN KAS RINGKAS (KHUSUS PEMBAYARAN) -->
       <div id="adminKasControls" class="bg-teal-50/70 p-5 rounded-2xl shadow-sm border border-teal-200">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-extrabold text-teal-950 flex items-center gap-2">
               <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas (Tanggal Bisa Diatur Manual)
             </h3>
-            <p class="text-xs text-teal-800/80">Pilih nama anggota, metode Cash/TF & platformnya, atur tanggal pembayaran jika berbeda dari hari ini, dan cek nominalnya.</p>
+            <p class="text-xs text-teal-800/80">Ketik nama atau inisial anggota, pilih metode Cash/TF & platformnya, atur tanggal pembayaran, lalu simpan.</p>
           </div>
           <button onclick="switchTab('anggota')" class="text-xs font-bold text-teal-800 hover:text-teal-950 underline self-start sm:self-center">
             + Kelola / Tambah Anggota Baru
@@ -486,8 +548,9 @@
         </div>
         <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-teal-900 mb-1">Pilih Anggota</label>
-            <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <label class="block text-[11px] font-bold text-teal-900 mb-1">Cari Nama / Inisial</label>
+            <input type="text" id="quickKasCari" oninput="filterAnggotaByInitialOrName()" placeholder="Ketik nama atau inisial (cth: BS)" class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none mb-1.5">
+            <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
               <option value="">-- Pilih Nama --</option>
             </select>
           </div>
@@ -530,7 +593,6 @@
         </form>
       </div>
 
-      <!-- Daftar Status Pembayaran Anggota Bulan Terpilih -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div>
@@ -538,12 +600,11 @@
             <p class="text-xs text-slate-500">Hijau berarti sudah lunas bulan ini, merah berarti masih ada tagihan.</p>
           </div>
           <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-center">
-            Sudah Lunas: <span id="countLunas" class="text-emerald-600 font-bold">0</span> | 
+            Sudah Lunas: <span id="countLunas" class="text-emerald-600 font-bold">0</span> |
             Belum Lunas: <span id="countBelum" class="text-rose-600 font-bold">0</span>
           </div>
         </div>
 
-        <!-- Visual Progress Bar Pembayaran Bulan Ini -->
         <div class="mb-4 bg-slate-100 rounded-full h-2.5 overflow-hidden">
           <div id="progressBarLunas" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
         </div>
@@ -559,16 +620,14 @@
                 <th class="py-3 px-3 text-right">Aksi Cepat</th>
               </tr>
             </thead>
-            <tbody id="tabelTagihanBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi via JS -->
-            </tbody>
+            <tbody id="tabelTagihanBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 4: DATA MAHASISWA (TAMBAH & DAFTAR ANGGOTA TERPISAH)          -->
+    <!-- TAB 4: DATA MAHASISWA                                               -->
     <!-- =================================================================== -->
     <section id="view-anggota" class="hidden space-y-6">
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
@@ -621,7 +680,6 @@
         </form>
       </div>
 
-      <!-- Tabel Daftar Seluruh Mahasiswa -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -642,16 +700,14 @@
                 <th class="py-3 px-3 text-center">Edit / Hapus</th>
               </tr>
             </thead>
-            <tbody id="tabelDaftarAnggotaBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi via JS -->
-            </tbody>
+            <tbody id="tabelDaftarAnggotaBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 5: PENGATURAN & LIVE CMS EDITOR (CLOUD-SYNCED)                  -->
+    <!-- TAB 5: PENGATURAN & LIVE CMS EDITOR                                 -->
     <!-- =================================================================== -->
     <section id="view-pengaturan" class="hidden space-y-6">
       <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80">
@@ -665,7 +721,6 @@
         </div>
 
         <form onsubmit="submitConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- BAGIAN A: IDENTITAS & LOGO WEBSITE -->
           <div class="sm:col-span-2 pt-1">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-theme border-b border-slate-100 pb-1.5">1. Identitas, Logo, Huruf & Warna Tampilan</h4>
           </div>
@@ -682,7 +737,7 @@
 
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2">
             <label class="block text-xs font-bold text-slate-700">Logo Website (Link Gambar URL)</label>
-            <input type="url" id="cfgLogoUrl" oninput="previewLogoInput()" placeholder="https://contoh.com/logo-himadika.png (Kosongkan jika pakai ikon)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="url" id="cfgLogoUrl" oninput="previewLogoInput()" placeholder="https://contoh.com/logo-himadika.png" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none">
             <div class="flex items-center justify-between pt-1">
               <span class="text-[11px] text-slate-500">Atau pilih ikon bawaan:</span>
               <select id="cfgLogoIcon" onchange="previewLogoInput()" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1 text-xs font-semibold">
@@ -732,7 +787,6 @@
             </div>
           </div>
 
-          <!-- BAGIAN B: KETENTUAN KAS & KEAMANAN -->
           <div class="sm:col-span-2 pt-2">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-theme border-b border-slate-100 pb-1.5">2. Ketentuan Kas, Jatuh Tempo & Keamanan</h4>
           </div>
@@ -780,7 +834,6 @@
           </div>
         </form>
 
-        <!-- Panduan Singkat Menghubungkan GitHub Pages & Google Sheets -->
         <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2 text-xs text-slate-600">
           <div class="font-extrabold text-slate-800 flex items-center gap-2">
             <i class="fa-brands fa-github text-base"></i> Status Koneksi GitHub Pages &harr; Google Sheets
@@ -792,27 +845,7 @@
 
   </main>
 
-  <!-- Modal Input PIN Admin (Pengganti prompt/alert) -->
-  <div id="pinModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-shield-halved text-theme"></i> Masuk Mode Bendahara
-        </h3>
-        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-500 leading-relaxed">Masukkan PIN Bendahara untuk membuka fitur pencatatan kas, pengeluaran, dan pengaturan website. <br><span class="text-slate-400">(PIN standar awal: <strong>1234</strong>)</span></p>
-      <input type="password" id="inputPinField" inputmode="numeric" onkeydown="if(event.key==='Enter') verifyPin()" placeholder="Ketik PIN di sini..." class="w-full border border-slate-300 rounded-xl px-4 py-3 text-center text-lg font-bold tracking-widest focus:ring-2 focus:ring-teal-600 focus:outline-none">
-      <div class="flex gap-2">
-        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-        <button onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-theme text-white text-sm font-bold hover:opacity-95">Buka Akses</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Panduan Lengkap Untuk Pengguna Baru / Pemula Keuangan -->
+  <!-- Modal Panduan -->
   <div id="guideModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -826,7 +859,7 @@
       <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <div class="p-3 rounded-xl bg-teal-50/60 border border-teal-200/70">
           <p class="font-bold text-teal-950 mb-1">1. Mencatat Iuran Kas Anggota</p>
-          <p>Klik kartu <strong>Catat Iuran Kas</strong>, pilih nama anggota atau langsung klik tombol hijau <strong>Bayar Lunas</strong> di samping nama anggota.</p>
+          <p>Klik kartu <strong>Catat Iuran Kas</strong>, ketik nama atau inisial anggota, lalu simpan atau klik tombol hijau <strong>Bayar Lunas</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200/70">
           <p class="font-bold text-rose-950 mb-1">2. Mencatat Pengeluaran / Uang Keluar</p>
@@ -834,7 +867,7 @@
         </div>
         <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
           <p class="font-bold text-emerald-950 mb-1">3. Kirim Laporan & Tagihan ke WhatsApp</p>
-          <p>Klik <strong>Laporan ke WA</strong> untuk membagikan rekap pemasukan, pengeluaran, dan sisa saldo kas ke grup WhatsApp pengurus atau anggota.</p>
+          <p>Klik <strong>Laporan ke WA</strong> untuk membagikan rekap pemasukan, pengeluaran, dan sisa saldo kas ke grup WhatsApp.</p>
         </div>
         <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
           <p class="font-bold text-amber-950 mb-1">4. Mengubah Nominal Kas, Jatuh Tempo & PIN</p>
@@ -847,7 +880,7 @@
     </div>
   </div>
 
-  <!-- Modal Edit Manual Tanggal & Transaksi (Kas / Pemasukan / Pengeluaran) -->
+  <!-- Modal Edit Manual Tanggal & Transaksi -->
   <div id="editTrxModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -908,7 +941,7 @@
     </div>
   </div>
 
-  <!-- Modal Edit Data Mahasiswa (Tanpa Menghapus) -->
+  <!-- Modal Edit Data Mahasiswa -->
   <div id="editAnggotaModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -968,14 +1001,8 @@
   </footer>
 
   <script>
-    /**
-     * =========================================================================
-     * KONFIGURASI UTAMA (URL /exec GOOGLE APPS SCRIPT SUDAH TERTANAM)
-     * =========================================================================
-     */
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzMRoChRtX0X3gIx4G871fW_NNyLuXvUrW3D16ONokhRy9-qUNRIYD19HK6yTR-pqj1Hw/exec";
 
-    // State Aplikasi Global
     let appState = {
       isUnlocked: false,
       config: {
@@ -999,7 +1026,6 @@
       anggota: []
     };
 
-    // Inisialisasi saat halaman dimuat
     window.onload = function () {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -1010,15 +1036,42 @@
       document.getElementById("trxTanggal").value = `${yyyy}-${mm}-${dd}`;
       const qKasTgl = document.getElementById("quickKasTanggal");
       if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
-      setTimeout(() => document.getElementById("gatePinInput").focus(), 150);
 
-      // Tarik data terbaru dari Google Sheets (Cloud-First)
+      setTimeout(() => {
+        const pinEl = document.getElementById("gatePinInput");
+        if (pinEl) pinEl.focus();
+      }, 150);
+
       fetchAllData(false);
     };
 
-    // =========================================================================
-    // KONEKSI CLOUD (GOOGLE APPS SCRIPT / SHEETS)
-    // =========================================================================
+    function unlockGate() {
+      const inputVal = (document.getElementById("gatePinInput").value || "").trim();
+      const expectedPin = String(appState.config.adminPin || "1234").trim();
+      if (inputVal === expectedPin) {
+        appState.isUnlocked = true;
+        document.getElementById("loginGateScreen").classList.add("hidden");
+        document.getElementById("gatePinInput").value = "";
+        showToast("Selamat datang, Pengurus! Akses dashboard kas dibuka.", "success");
+      } else {
+        showToast("PIN salah! Silakan periksa kembali PIN pengurus.", "error");
+      }
+    }
+
+    function lockApp() {
+      appState.isUnlocked = false;
+      document.getElementById("loginGateScreen").classList.remove("hidden");
+      setTimeout(() => document.getElementById("gatePinInput").focus(), 100);
+      showToast("Aplikasi dikunci.", "info");
+    }
+
+    function toggleGuideModal(show) {
+      const modal = document.getElementById("guideModal");
+      if (!modal) return;
+      if (show) modal.classList.remove("hidden");
+      else modal.classList.add("hidden");
+    }
+
     function getActiveGasUrl() {
       const savedUrl = localStorage.getItem("himadika_gas_url");
       if (savedUrl && savedUrl.startsWith("https://script.google.com/")) return savedUrl;
@@ -1033,17 +1086,16 @@
 
       const activeUrl = getActiveGasUrl();
 
-      // Cek jika URL belum diganti, gunakan mode demo lokal sementara agar UI tetap jalan
       if (activeUrl.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
         syncIcon.classList.remove("fa-spin");
         if (statusText) statusText.textContent = "Mode Demo";
         if (bannerDetail) {
-          bannerDetail.innerHTML = `<span class="text-amber-700 font-bold">Belum terhubung ke Google Sheets (Masih Mode Demo).</span> Tempelkan URL <code>/exec</code> dari Google Apps Script Anda pada variabel <code>GAS_WEB_APP_URL</code> di file <code>index.html</code> (GitHub) agar otomatis sinkron di semua HP, laptop, dan akun mana pun.`;
+          bannerDetail.innerHTML = `<span class="text-amber-700 font-bold">Belum terhubung ke Google Sheets (Masih Mode Demo).</span>`;
         }
         loadDemoFallback();
         applyConfigToUI();
         renderAllViews();
-        if (showNotif) showToast("Mode Demo: Tempelkan URL /exec Google Apps Script Anda di index.html!", "warning");
+        if (showNotif) showToast("Mode Demo: Tempelkan URL /exec Google Apps Script Anda!", "warning");
         return;
       }
 
@@ -1052,9 +1104,7 @@
           method: "GET",
           redirect: "follow"
         });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (json.status === "success") {
           appState.config = { ...appState.config, ...json.config };
@@ -1063,7 +1113,7 @@
 
           if (statusText) statusText.textContent = "Cloud Aktif";
           if (bannerDetail) {
-            bannerDetail.innerHTML = `<span class="text-emerald-700 font-bold">Terhubung ke Google Sheets!</span> Semua data dan perubahan otomatis tersinkronisasi lintas HP, laptop, dan akun apa pun tanpa perlu login Google.`;
+            bannerDetail.innerHTML = `<span class="text-emerald-700 font-bold">Terhubung ke Google Sheets!</span> Semua data dan perubahan otomatis tersinkronisasi lintas perangkat.`;
           }
 
           applyConfigToUI();
@@ -1079,7 +1129,7 @@
         console.warn("Fetch ke Google Apps Script gagal/diblokir, beralih ke data lokal:", err);
         if (statusText) statusText.textContent = "Offline / Demo";
         if (bannerDetail) {
-          bannerDetail.innerHTML = `<span class="text-amber-700 font-bold">Koneksi langsung ke Google Apps Script gagal/diblokir</span> (sering terjadi di pratinjau sandbox <code>blob:</code> atau jika deployment Apps Script belum diset ke <strong>Anyone</strong>). Aplikasi tetap dapat diuji dengan data lokal, dan akan sinkron penuh saat dibuka langsung di GitHub Pages.`;
+          bannerDetail.innerHTML = `<span class="text-amber-700 font-bold">Koneksi langsung ke Google Apps Script gagal/diblokir</span> (biasanya terjadi di pratinjau sandbox atau jika akses Web App belum diatur ke <strong>Anyone</strong>).`;
         }
         loadDemoFallback();
         applyConfigToUI();
@@ -1100,23 +1150,17 @@
         const res = await fetch(activeUrl, {
           method: "POST",
           redirect: "follow",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-          },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         const rawText = await res.text();
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${rawText}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText}`);
         try {
           return JSON.parse(rawText);
         } catch (parseErr) {
-          // Jika Google mengembalikan halaman HTML (misal izin akses belum diset ke Anyone)
           if (rawText.includes("accounts.google.com") || rawText.includes("Sign in")) {
             return { status: "error", message: "Akses Web App Apps Script belum diatur ke 'Anyone' (Siapa saja)." };
           }
-          // Jika POST gagal mengembalikan JSON namun tidak error autentikasi, coba jalur GET fallback
           return await postViaGetFallback(activeUrl, payload);
         }
       } catch (err) {
@@ -1141,8 +1185,7 @@
           redirect: "follow"
         });
         if (!res.ok) return null;
-        const json = await res.json();
-        return json;
+        return await res.json();
       } catch (getErr) {
         console.warn("Fallback GET ke Google Apps Script juga gagal:", getErr);
         return null;
@@ -1165,9 +1208,6 @@
       }
     }
 
-    // =========================================================================
-    // PENERAPAN PENGATURAN CLOUD KE TAMPILAN & LOGIKA PERINGATAN H-3
-    // =========================================================================
     function applyConfigToUI() {
       const cfg = appState.config;
       document.documentElement.style.setProperty("--primary-color", cfg.themeColor || "#0f766e");
@@ -1183,7 +1223,6 @@
       document.getElementById("uiRekening").textContent = cfg.infoRekening;
       document.getElementById("uiFooterText").textContent = cfg.footerText || "Sistem Kas Digital Khusus Pengurus • Tersinkronisasi Otomatis via Cloud";
 
-      // Terapkan Logo (Gambar URL atau Ikon Bawaan) pada Header & Gerbang Masuk
       renderLogoElements(cfg.logoUrl, cfg.logoIcon || "fa-wallet");
 
       const tglJatuhTempo = parseInt(cfg.tanggalJatuhTempo) || 10;
@@ -1192,7 +1231,6 @@
       document.getElementById("lblBatasAkhir").textContent = tglJatuhTempo;
       document.getElementById("lblNominalWajib").textContent = formatRupiah(nominalWajib);
 
-      // Isi form pengaturan CMS
       document.getElementById("cfgTitle").value = cfg.appTitle || "";
       document.getElementById("cfgSubtitle").value = cfg.appSubtitle || "";
       document.getElementById("cfgLogoUrl").value = cfg.logoUrl || "";
@@ -1247,7 +1285,6 @@
       renderLogoElements(urlVal, iconVal);
     }
 
-    // Logika Peringatan 3 Hari Sebelum Hari Ketentuan & Telat Pembayaran
     function checkDueDateWarning(tglJatuhTempo) {
       const today = new Date();
       const currentDay = today.getDate();
@@ -1258,21 +1295,18 @@
       const badge = document.getElementById("badgeStatusTempo");
 
       if (selisihHari > 0 && selisihHari <= 3) {
-        // H-3 sampai H-1 sebelum jatuh tempo
         banner.classList.remove("hidden", "bg-rose-600", "text-white");
         banner.classList.add("bg-amber-400", "text-slate-950");
         bannerText.textContent = `PERINGATAN H-${selisihHari}: Batas akhir pembayaran kas bulan ini adalah tanggal ${tglJatuhTempo}! Segera lunasi sebelum jatuh tempo.`;
         badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
         badge.textContent = `H-${selisihHari} Menuju Jatuh Tempo`;
       } else if (selisihHari === 0) {
-        // Hari H jatuh tempo
         banner.classList.remove("hidden", "bg-rose-600", "text-white");
         banner.classList.add("bg-amber-500", "text-slate-950");
         bannerText.textContent = `HARI TERAKHIR PEMBAYARAN: Hari ini (tanggal ${tglJatuhTempo}) adalah batas akhir pembayaran kas bulan ini!`;
         badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-900";
         badge.textContent = "Hari Terakhir Pembayaran";
       } else if (selisihHari < 0) {
-        // Sudah melewati batas tanggal pembayaran (Telat)
         const telatHari = Math.abs(selisihHari);
         banner.classList.remove("hidden", "bg-amber-400", "bg-amber-500", "text-slate-950");
         banner.classList.add("bg-rose-600", "text-white");
@@ -1280,16 +1314,12 @@
         badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700";
         badge.textContent = `Telat ${telatHari} Hari`;
       } else {
-        // Masih aman (> 3 hari sebelum jatuh tempo)
         banner.classList.add("hidden");
         badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
         badge.textContent = `Aman (${selisihHari} hari lagi)`;
       }
     }
 
-    // =========================================================================
-    // RENDER SEMUA LAPORAN, KATEGORI PEMASUKAN & TAGIHAN
-    // =========================================================================
     function renderAllViews() {
       const selectedMonth = document.getElementById("filterBulan").value;
       const searchQuery = (document.getElementById("searchTrx").value || "").toLowerCase();
@@ -1298,24 +1328,15 @@
       document.getElementById("lblBulanAktif").textContent = namaBulanIndo;
       document.getElementById("lblBulanTagihan").textContent = namaBulanIndo;
 
-      // 1. Hitung Total Keseluruhan (Semua Waktu) & Total Masing-Masing Pemasukan
       let totalMasukAll = 0;
       let totalKeluarAll = 0;
-      let totalMasukBulan = 0;
-      let totalKeluarBulan = 0;
       const kategoriMap = {};
 
       appState.transaksi.forEach(trx => {
         const masuk = Number(trx.masuk) || 0;
         const keluar = Number(trx.keluar) || 0;
-
         totalMasukAll += masuk;
         totalKeluarAll += keluar;
-
-        if (trx.tanggal && trx.tanggal.startsWith(selectedMonth)) {
-          totalMasukBulan += masuk;
-          totalKeluarBulan += keluar;
-        }
 
         if (masuk > 0) {
           const kat = trx.kategori || "Lainnya";
@@ -1324,40 +1345,52 @@
       });
 
       const saldoKeseluruhan = totalMasukAll - totalKeluarAll;
-
       document.getElementById("statTotalSaldo").textContent = formatRupiah(saldoKeseluruhan);
       document.getElementById("statTotalMasuk").textContent = formatRupiah(totalMasukAll);
       document.getElementById("statTotalKeluar").textContent = formatRupiah(totalKeluarAll);
-      document.getElementById("statBulanMasuk").textContent = formatRupiah(totalMasukBulan);
-      document.getElementById("statBulanKeluar").textContent = formatRupiah(totalKeluarBulan);
 
-      // Render Kartu Total Masing-Masing Pemasukan
       const katGrid = document.getElementById("kategoriPemasukanGrid");
-      const katKeys = Object.keys(kategoriMap);
-      if (katKeys.length === 0) {
-        katGrid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">Belum ada data pemasukan tercatat.</div>`;
+      const entries = Object.entries(kategoriMap);
+      if (entries.length === 0) {
+        katGrid.innerHTML = `<div class="col-span-full text-xs text-slate-400">Belum ada pemasukan tercatat.</div>`;
       } else {
-        katGrid.innerHTML = katKeys.map(k => `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-            <span class="text-xs font-semibold text-slate-500 truncate" title="${escapeHtml(k)}">${escapeHtml(k)}</span>
-            <span class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1">${formatRupiah(kategoriMap[k])}</span>
+        katGrid.innerHTML = entries.map(([kat, amt]) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700 truncate">${escapeHtml(kat)}</span>
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(amt)}</span>
           </div>
         `).join("");
       }
 
-      // 2. Render Tabel Buku Kas Bulan Terpilih (Dashboard)
       const trxBulanIni = appState.transaksi
         .filter(t => t.tanggal && t.tanggal.startsWith(selectedMonth))
         .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 
-      const tbodyDash = document.getElementById("tabelDashboardBody");
-      if (trxBulanIni.length === 0) {
-        tbodyDash.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">Belum ada transaksi masuk/keluar pada bulan ${namaBulanIndo}.</td></tr>`;
-      } else {
-        tbodyDash.innerHTML = trxBulanIni.map(t => renderRowTransaksi(t)).join("");
-      }
+      const kasList = trxBulanIni.filter(t => (Number(t.masuk) || 0) > 0 && t.kategori === "Iuran Kas Wajib");
+      const masukLainList = trxBulanIni.filter(t => (Number(t.masuk) || 0) > 0 && t.kategori !== "Iuran Kas Wajib" && !(t.kategori || "").toLowerCase().includes("lainnya") && !(t.kategori || "").toLowerCase().includes("denda"));
+      const keluarList = trxBulanIni.filter(t => (Number(t.keluar) || 0) > 0 && !(t.kategori || "").toLowerCase().includes("lainnya"));
+      const lainnyaList = trxBulanIni.filter(t => {
+        const isKas = (Number(t.masuk) || 0) > 0 && t.kategori === "Iuran Kas Wajib";
+        const isMasukLain = (Number(t.masuk) || 0) > 0 && t.kategori !== "Iuran Kas Wajib" && !(t.kategori || "").toLowerCase().includes("lainnya") && !(t.kategori || "").toLowerCase().includes("denda");
+        const isKeluar = (Number(t.keluar) || 0) > 0 && !(t.kategori || "").toLowerCase().includes("lainnya");
+        return !isKas && !isMasukLain && !isKeluar;
+      });
 
-      // 3. Render Tabel Semua Transaksi (Tab Transaksi)
+      const sumKas = kasList.reduce((s, x) => s + (Number(x.masuk) || 0), 0);
+      const sumMasukLain = masukLainList.reduce((s, x) => s + (Number(x.masuk) || 0), 0);
+      const sumKeluar = keluarList.reduce((s, x) => s + (Number(x.keluar) || 0), 0);
+      const sumLainnya = lainnyaList.reduce((s, x) => s + ((Number(x.masuk) || 0) - (Number(x.keluar) || 0)), 0);
+
+      document.getElementById("subTotalKasBulan").textContent = formatRupiah(sumKas);
+      document.getElementById("subTotalMasukLainBulan").textContent = formatRupiah(sumMasukLain);
+      document.getElementById("subTotalKeluarBulan").textContent = formatRupiah(sumKeluar);
+      document.getElementById("subTotalLainnyaBulan").textContent = formatRupiah(Math.abs(sumLainnya));
+
+      renderSplitTableBody("tabelKasBulanBody", kasList, "kas", `Belum ada pemasukan uang kas di ${namaBulanIndo}.`);
+      renderSplitTableBody("tabelMasukLainBulanBody", masukLainList, "masuk_lain", `Belum ada pemasukan lainnya di ${namaBulanIndo}.`);
+      renderSplitTableBody("tabelKeluarBulanBody", keluarList, "keluar", `Belum ada pengeluaran di ${namaBulanIndo}.`);
+      renderSplitTableBody("tabelLainnyaBulanBody", lainnyaList, "lainnya", `Belum ada catatan lainnya di ${namaBulanIndo}.`);
+
       const filterJenis = document.getElementById("filterJenisTrx").value;
       const allFiltered = appState.transaksi
         .filter(t => {
@@ -1380,51 +1413,48 @@
         tbodyAll.innerHTML = allFiltered.map(t => renderRowTransaksi(t)).join("");
       }
 
-      // 4. Populate Dropdown Anggota di Form Bayar Kas Cepat
-      const selectQuickAnggota = document.getElementById("quickKasAnggota");
-      const currentVal = selectQuickAnggota.value;
-      selectQuickAnggota.innerHTML = `<option value="">-- Pilih Nama Anggota --</option>` +
-        appState.anggota.map(a => `<option value="${escapeHtml(a.nama)}">${escapeHtml(a.nama)}</option>`).join("");
-      selectQuickAnggota.value = currentVal || "";
+      populateQuickAnggotaOptions(appState.anggota);
       autoFillSisaTagihan();
-
-      // 5. Render Tabel Tagihan Kas Anggota (Tab Tagihan & WA)
       renderTagihanAnggota(selectedMonth);
-
-      // 6. Render Tabel Daftar Anggota (Tab Data Anggota)
       renderDaftarAnggotaTab();
     }
 
-    function renderDaftarAnggotaTab() {
-      const tbody = document.getElementById("tabelDaftarAnggotaBody");
-      const countEl = document.getElementById("totalAnggotaCount");
-      if (countEl) countEl.textContent = appState.anggota.length;
+    function renderSplitTableBody(elementId, items, mode, emptyText) {
+      const tbody = document.getElementById(elementId);
       if (!tbody) return;
 
-      if (appState.anggota.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">Belum ada data mahasiswa terdaftar. Silakan tambahkan di form atas.</td></tr>`;
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-xs text-slate-400">${emptyText}</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = appState.anggota.map((agt, idx) => {
-        const isNonAktif = (agt.status || "").toLowerCase().includes("non-aktif") || (agt.status || "").toLowerCase().includes("cuti");
-        const statusClass = isNonAktif ? "bg-slate-100 text-slate-600" : "bg-teal-50 text-teal-700";
+      tbody.innerHTML = items.map(t => {
+        const metodeLabel = t.metode || "Cash";
+        const platformLabel = t.platform ? ` • ${escapeHtml(t.platform)}` : "";
+        let nominalHtml = "";
+        if (mode === "kas" || mode === "masuk_lain") {
+          nominalHtml = `<span class="font-bold text-emerald-600">${formatRupiah(t.masuk)}</span>`;
+        } else if (mode === "keluar") {
+          nominalHtml = `<span class="font-bold text-rose-600">${formatRupiah(t.keluar)}</span>`;
+        } else {
+          nominalHtml = (Number(t.masuk) || 0) > 0
+            ? `<span class="font-bold text-emerald-600">+${formatRupiah(t.masuk)}</span>`
+            : `<span class="font-bold text-rose-600">-${formatRupiah(t.keluar)}</span>`;
+        }
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3 text-xs font-semibold text-slate-500">${idx + 1}</td>
-            <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(agt.nama)}</td>
-            <td class="py-3 px-3">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(agt.semester || "-")}</span>
+            <td class="py-2.5 px-2.5 text-[11px] font-medium text-slate-600 whitespace-nowrap">${t.tanggal}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-semibold text-slate-800">${escapeHtml(t.keterangan)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(t.kategori)} &bull; <span class="font-bold">${escapeHtml(metodeLabel)}${platformLabel}</span></div>
             </td>
-            <td class="py-3 px-3">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${escapeHtml(agt.status || "Anggota Aktif")}</span>
-            </td>
-            <td class="py-3 px-3 text-xs font-mono text-slate-600">${escapeHtml(agt.noWa)}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
-              <button onclick="openEditAnggotaModal('${agt.id}')" class="text-teal-600 hover:text-teal-800 p-1.5 rounded-lg hover:bg-teal-50" title="Edit Data Mahasiswa">
+            <td class="py-2.5 px-2.5 text-right whitespace-nowrap">${nominalHtml}</td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+              <button onclick="openEditTrxModal('${t.id}')" class="text-teal-600 hover:text-teal-800 p-1 rounded-lg hover:bg-teal-50" title="Edit">
                 <i class="fa-solid fa-pen-to-square"></i>
               </button>
-              <button onclick="deleteAnggota('${agt.id}')" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50" title="Hapus Mahasiswa">
+              <button onclick="deleteTransaksi('${t.id}')" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50" title="Hapus">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </td>
@@ -1477,9 +1507,8 @@
       }
 
       tbody.innerHTML = appState.anggota.map(agt => {
-        // Cek total pembayaran anggota pada bulan tagihan terpilih
         const totalBayarBulanIni = appState.transaksi
-          .filter(t => t.jenis === "Masuk" && t.namaAnggota === agt.nama && (t.bulanTagihan === selectedMonth || t.tanggal.startsWith(selectedMonth)))
+          .filter(t => t.jenis === "Masuk" && t.namaAnggota === agt.nama && (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))))
           .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
 
         const isLunas = totalBayarBulanIni >= nominalWajib && nominalWajib > 0;
@@ -1527,9 +1556,38 @@
       if (progBar) progBar.style.width = `${persenLunas}%`;
     }
 
-    // =========================================================================
-    // KONTROL NAVIGASI TAB & KEAMANAN GERBANG PIN (BENDAHARA & KETUA)
-    // =========================================================================
+    function renderDaftarAnggotaTab() {
+      const tbody = document.getElementById("tabelDaftarAnggotaBody");
+      const countEl = document.getElementById("totalAnggotaCount");
+      if (!tbody) return;
+      if (countEl) countEl.textContent = appState.anggota.length;
+
+      if (appState.anggota.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">Belum ada data mahasiswa terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.anggota.map((agt, idx) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3 text-xs font-bold text-slate-400">${idx + 1}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(agt.nama)}</td>
+          <td class="py-3 px-3 text-xs font-semibold text-indigo-700">${escapeHtml(agt.semester || "Semester 1")}</td>
+          <td class="py-3 px-3 text-xs">
+            <span class="px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-700">${escapeHtml(agt.status || "Anggota Aktif")}</span>
+          </td>
+          <td class="py-3 px-3 text-xs font-mono text-slate-600">${escapeHtml(agt.noWa)}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
+            <button onclick="openEditAnggotaModal('${agt.id}')" class="text-teal-600 hover:text-teal-800 p-1.5 rounded-lg hover:bg-teal-50" title="Edit Data Mahasiswa">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <button onclick="deleteAnggota('${agt.id}')" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50" title="Hapus Mahasiswa">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
     function switchTab(tabName) {
       ["dashboard", "transaksi", "tagihan", "anggota", "pengaturan"].forEach(t => {
         document.getElementById(`view-${t}`).classList.add("hidden");
@@ -1540,42 +1598,46 @@
 
       document.getElementById(`view-${tabName}`).classList.remove("hidden");
       const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.add("border-theme", "text-theme", "font-bold");
       activeBtn.classList.remove("border-transparent", "text-slate-500", "font-semibold");
+      activeBtn.classList.add("border-theme", "text-theme", "font-bold");
     }
 
-    function unlockGate() {
-      const input = document.getElementById("gatePinInput").value.trim();
-      const validPin = String(appState.config.adminPin || "1234").trim();
+    function populateQuickAnggotaOptions(list, preferredNama = null) {
+      const selectQuickAnggota = document.getElementById("quickKasAnggota");
+      if (!selectQuickAnggota) return;
+      const currentVal = preferredNama !== null ? preferredNama : selectQuickAnggota.value;
+      selectQuickAnggota.innerHTML = `<option value="">-- Pilih Nama Anggota --</option>` +
+        list.map(a => `<option value="${escapeHtml(a.nama)}">${escapeHtml(a.nama)} (${escapeHtml(a.semester || "")})</option>`).join("");
 
-      if (input === validPin) {
-        appState.isUnlocked = true;
-        document.getElementById("loginGateScreen").classList.add("hidden");
-        renderAllViews();
-        showToast("Selamat datang, Pengurus! Akses kas dibuka.", "success");
+      if (currentVal && list.some(a => a.nama === currentVal)) {
+        selectQuickAnggota.value = currentVal;
+      } else if (list.length > 0 && document.getElementById("quickKasCari") && document.getElementById("quickKasCari").value.trim() !== "") {
+        selectQuickAnggota.value = list[0].nama;
       } else {
-        showToast("PIN salah! Pastikan Anda menggunakan PIN Bendahara/Ketua.", "error");
-        document.getElementById("gatePinInput").value = "";
-        document.getElementById("gatePinInput").focus();
+        selectQuickAnggota.value = "";
       }
     }
 
-    function lockApp() {
-      appState.isUnlocked = false;
-      document.getElementById("gatePinInput").value = "";
-      document.getElementById("loginGateScreen").classList.remove("hidden");
-      setTimeout(() => document.getElementById("gatePinInput").focus(), 100);
-      showToast("Aplikasi dikunci demi keamanan data.", "info");
-    }
+    function filterAnggotaByInitialOrName() {
+      const searchInput = document.getElementById("quickKasCari");
+      const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
 
-    function toggleGuideModal(show) {
-      const modal = document.getElementById("guideModal");
-      if (!modal) return;
-      if (show) {
-        modal.classList.remove("hidden");
-      } else {
-        modal.classList.add("hidden");
+      if (!query) {
+        populateQuickAnggotaOptions(appState.anggota);
+        autoFillSisaTagihan();
+        return;
       }
+
+      const matched = appState.anggota.filter(agt => {
+        const nama = (agt.nama || "").toLowerCase();
+        const words = nama.split(/\s+/).filter(Boolean);
+        const initials = words.map(w => w[0]).join("");
+        const initialsWithSpace = words.map(w => w[0]).join(" ");
+        return nama.includes(query) || initials.includes(query) || initialsWithSpace.includes(query);
+      });
+
+      populateQuickAnggotaOptions(matched, matched.length > 0 ? matched[0].nama : "");
+      autoFillSisaTagihan();
     }
 
     function autoFillSisaTagihan() {
@@ -1825,7 +1887,6 @@
         await fetchAllData(false);
         showToast("Tanggal & catatan transaksi berhasil diperbarui!", "success");
       } else if (res && res.status === "offline_fallback") {
-        // Perbarui tampilan lokal jika koneksi POST diblokir/offline, lalu beri tahu pengguna
         const idx = appState.transaksi.findIndex(t => String(t.id) === String(id));
         if (idx !== -1) {
           appState.transaksi[idx] = {
@@ -1997,9 +2058,6 @@
       }
     }
 
-    // =========================================================================
-    // INTEGRASI WHATSAPP (LAPORAN BULANAN, REKAP GRUP & TAGIHAN PERSONAL)
-    // =========================================================================
     function shareMonthlyReportWA() {
       const selectedMonth = document.getElementById("filterBulan").value;
       const namaBulan = formatNamaBulan(selectedMonth);
@@ -2056,7 +2114,7 @@
 
       appState.anggota.forEach(agt => {
         const bayar = appState.transaksi
-          .filter(t => t.jenis === "Masuk" && t.namaAnggota === agt.nama && (t.bulanTagihan === selectedMonth || t.tanggal.startsWith(selectedMonth)))
+          .filter(t => t.jenis === "Masuk" && t.namaAnggota === agt.nama && (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))))
           .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
 
         if (bayar >= nominalWajib && nominalWajib > 0) {
@@ -2099,9 +2157,6 @@
       window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(pesan)}`, "_blank");
     }
 
-    // =========================================================================
-    // HELPER FORMAT RUPIAH, TANGGAL & NOTIFIKASI TOAST
-    // =========================================================================
     function formatRupiah(angka) {
       return new Intl.NumberFormat("id-ID", {
         style: "currency",
