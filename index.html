@@ -155,6 +155,10 @@
           <i class="fa-solid fa-file-invoice-dollar"></i>
           <span>Pembayaran &amp; Tagihan Kas</span>
         </button>
+        <button onclick="switchTab('cekbulanan')" id="tab-cekbulanan" class="py-3 px-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition shrink-0">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Cek Kas Bulanan</span>
+        </button>
         <button onclick="switchTab('anggota')" id="tab-anggota" class="py-3 px-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition shrink-0">
           <i class="fa-solid fa-user-graduate"></i>
           <span>Data Mahasiswa</span>
@@ -544,6 +548,77 @@
                 </tr>
               </thead>
               <tbody id="tabelTagihanBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB BARU: PENGECEKAN KAS BULANAN (BULAN & DAFTAR BELUM BAYAR)      -->
+      <!-- =================================================================== -->
+      <section id="view-cekbulanan" class="hidden space-y-6 animate-fade">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Pengecekan Kas Bulanan</h2>
+            <p class="text-xs text-slate-500">Pilih bulan tertentu untuk memantau daftar bulan tercatat dan melihat siapa saja yang belum bayar atau kurang bayar.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="cekBulanPicker" class="text-xs font-bold text-slate-600">Pilih Bulan:</label>
+            <input type="month" id="cekBulanPicker" onchange="renderCekKasBulanan()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <button onclick="shareCekBulanBelumBayarWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>Kirim Daftar Belum Bayar ke WA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Bulan Terpilih -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="text-xs font-bold uppercase text-slate-400">Bulan Diperiksa</div>
+            <div id="cekBulanLabel" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">-</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Tarif wajib: <strong id="cekBulanTarif">Rp 0</strong></div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200/80">
+            <div class="text-xs font-bold uppercase text-rose-600">Belum Lunas / Belum Bayar</div>
+            <div id="cekBulanJumlahBelum" class="text-lg sm:text-xl font-extrabold text-rose-700 mt-1">0 Mahasiswa</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Total kekurangan: <strong id="cekBulanTotalKurang" class="text-rose-700">Rp 0</strong></div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200/80">
+            <div class="text-xs font-bold uppercase text-emerald-700">Sudah Lunas</div>
+            <div id="cekBulanJumlahLunas" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">0 Mahasiswa</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Kas terkumpul bulan ini: <strong id="cekBulanTerkumpul" class="text-emerald-700">Rp 0</strong></div>
+          </div>
+        </div>
+
+        <!-- Daftar Bulan yang Tersedia / Tercatat -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-3">Bulan Apa Saja yang Tercatat &amp; Tersedia</h3>
+          <div id="daftarBulanTercatatGrid" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Tabel Siapa Saja yang Belum Bayar / Kurang Bayar pada Bulan Terpilih -->
+        <div class="bg-white rounded-2xl shadow-sm border border-rose-200/80 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-rose-800">Daftar Mahasiswa Belum Bayar / Kurang Bayar (<span id="cekBulanJudulTabel">-</span>)</h3>
+              <p class="text-xs text-slate-500">Menampilkan mahasiswa yang belum melunasi iuran kas pada bulan yang dipilih.</p>
+            </div>
+            <input type="text" id="searchCekBulanan" oninput="renderCekKasBulanan()" placeholder="Cari nama / semester..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-rose-50/60 border-b border-rose-100 text-xs font-bold text-slate-600 uppercase">
+                  <th class="py-3 px-4">Mahasiswa</th>
+                  <th class="py-3 px-4">Semester &amp; Status</th>
+                  <th class="py-3 px-4 text-right">Sudah Bayar</th>
+                  <th class="py-3 px-4 text-right">Kurang Bayar</th>
+                  <th class="py-3 px-4 text-center">Kondisi</th>
+                  <th class="py-3 px-4 text-right">Aksi Cepat</th>
+                </tr>
+              </thead>
+              <tbody id="tabelCekBelumBayarBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -1027,6 +1102,8 @@
       const dd = String(now.getDate()).padStart(2, "0");
 
       document.getElementById("filterBulan").value = `${yyyy}-${mm}`;
+      const cekBulanEl = document.getElementById("cekBulanPicker");
+      if (cekBulanEl) cekBulanEl.value = `${yyyy}-${mm}`;
       populateYearOptions(yyyy);
       document.getElementById("trxTanggal").value = `${yyyy}-${mm}-${dd}`;
       const qKasTgl = document.getElementById("quickKasTanggal");
@@ -1127,7 +1204,7 @@
 
     // --- Navigasi Tab ---
     function switchTab(tabName) {
-      const tabs = ["dashboard", "tagihan", "anggota", "transaksi", "pengaturan"];
+      const tabs = ["dashboard", "tagihan", "cekbulanan", "anggota", "transaksi", "pengaturan"];
       tabs.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         const view = document.getElementById(`view-${t}`);
@@ -1140,6 +1217,8 @@
       if (tabName === "tagihan") {
         populateQuickKasDropdown();
         autoFillSisaTagihan();
+      } else if (tabName === "cekbulanan") {
+        renderCekKasBulanan();
       } else if (tabName === "anggota") {
         renderDaftarAnggotaTab();
       } else if (tabName === "transaksi") {
@@ -1620,43 +1699,40 @@
 
       renderRiwayatLengkapTab();
       renderTagihanAnggota(selectedMonth, tarifWajib);
+      renderCekKasBulanan();
       renderDaftarAnggotaTab();
       autoFillSisaTagihan();
     }
 
-    function renderSplitTableBody(tbodyId, list, mode, emptyMsg) {
+    function renderSplitTableBody(tbodyId, items, mode, emptyText) {
       const tbody = document.getElementById(tbodyId);
       if (!tbody) return;
-      if (!list || list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-slate-400">${escapeHtml(emptyMsg)}</td></tr>`;
+
+      if (!Array.isArray(items) || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-slate-400">${escapeHtml(emptyText)}</td></tr>`;
         return;
       }
-      tbody.innerHTML = list.map(t => {
+
+      tbody.innerHTML = items.map(t => {
         const m = Number(t.masuk) || 0;
         const k = Number(t.keluar) || 0;
-        let nominalHtml = "";
-        if (mode === "kas" || mode === "masuk_lain") {
-          nominalHtml = `<span class="font-bold text-emerald-700">${formatRupiah(m)}</span>`;
-        } else if (mode === "keluar") {
-          nominalHtml = `<span class="font-bold text-rose-700">${formatRupiah(k)}</span>`;
-        } else {
-          nominalHtml = m > 0
-            ? `<span class="font-bold text-emerald-700">+${formatRupiah(m)}</span>`
-            : `<span class="font-bold text-rose-700">-${formatRupiah(k)}</span>`;
-        }
+        let nominalText = formatRupiah(m > 0 ? m : k);
+        let nominalClass = m > 0 ? "text-emerald-700" : "text-rose-700";
 
-        const payInfo = (t.metode || t.platform)
-          ? `<span class="text-[11px] text-slate-400 block">${escapeHtml(t.metode || "Cash")} • ${escapeHtml(t.platform || "Tunai")}</span>`
-          : "";
+        if (mode === "lainnya") {
+          const net = m - k;
+          nominalText = `${net >= 0 ? "+" : "-"}${formatRupiah(Math.abs(net))}`;
+          nominalClass = net >= 0 ? "text-emerald-700" : "text-rose-700";
+        }
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
             <td class="py-2.5 px-3">
-              <div class="font-medium text-slate-800">${escapeHtml(t.keterangan)}</div>
-              ${payInfo}
+              <div class="text-xs font-semibold text-slate-800">${escapeHtml(t.keterangan || "-")}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(t.kategori || "")}${t.metode ? ` • ${escapeHtml(t.metode)}` : ""}${t.platform ? ` (${escapeHtml(t.platform)})` : ""}</div>
             </td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">${nominalHtml}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap text-xs font-extrabold ${nominalClass}">${nominalText}</td>
           </tr>
         `;
       }).join("");
@@ -1666,27 +1742,27 @@
       const tbody = document.getElementById("tabelDashboardBody");
       if (!tbody) return;
 
-      const filterJenis = document.getElementById("filterJenisTrx")?.value || "ALL";
+      const jenisFilter = document.getElementById("filterJenisTrx")?.value || "ALL";
       const searchQ = (document.getElementById("searchTrx")?.value || "").toLowerCase().trim();
 
-      const filtered = [...appState.transaksi]
-        .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+      const filtered = (appState.transaksi || [])
         .filter(t => {
           const m = Number(t.masuk) || 0;
           const k = Number(t.keluar) || 0;
-          if (filterJenis === "KAS" && !(m > 0 && t.kategori === "Iuran Kas Wajib")) return false;
-          if (filterJenis === "MASUK_LAIN" && !(m > 0 && t.kategori !== "Iuran Kas Wajib")) return false;
-          if (filterJenis === "KELUAR" && !(k > 0)) return false;
+          if (jenisFilter === "KAS" && !(m > 0 && t.kategori === "Iuran Kas Wajib")) return false;
+          if (jenisFilter === "MASUK_LAIN" && !(m > 0 && t.kategori !== "Iuran Kas Wajib")) return false;
+          if (jenisFilter === "KELUAR" && !(k > 0)) return false;
 
           if (searchQ) {
             const hay = `${t.tanggal} ${t.kategori} ${t.keterangan} ${t.namaAnggota} ${t.metode} ${t.platform}`.toLowerCase();
             if (!hay.includes(searchQ)) return false;
           }
           return true;
-        });
+        })
+        .sort((a, b) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")));
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data transaksi yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data transaksi yang cocok.</td></tr>`;
         return;
       }
 
@@ -1695,12 +1771,12 @@
         const k = Number(t.keluar) || 0;
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(t.kategori)}</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(t.kategori || "-")}</span>
             </td>
             <td class="py-3 px-4">
-              <div class="font-medium text-slate-800">${escapeHtml(t.keterangan)}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(t.keterangan || "-")}</div>
               <div class="text-[11px] text-slate-400">${escapeHtml(t.metode || "Cash")} • ${escapeHtml(t.platform || "Tunai Langsung")}</div>
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-emerald-700">${m > 0 ? formatRupiah(m) : "-"}</td>
@@ -1718,6 +1794,171 @@
           </tr>
         `;
       }).join("");
+    }
+
+    // --- Pengecekan Kas Bulanan (Daftar Bulan & Siapa Saja yang Belum Bayar) ---
+    function getAvailableMonthsList(fallbackMonth) {
+      const monthSet = new Set();
+      if (fallbackMonth) monthSet.add(fallbackMonth);
+      const now = new Date();
+      const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      monthSet.add(curYm);
+
+      (appState.transaksi || []).forEach(t => {
+        if (t.bulanTagihan && /^\d{4}-\d{2}$/.test(t.bulanTagihan)) {
+          monthSet.add(t.bulanTagihan);
+        } else if (t.tanggal && /^\d{4}-\d{2}/.test(t.tanggal)) {
+          monthSet.add(t.tanggal.substring(0, 7));
+        }
+      });
+
+      return Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+    }
+
+    function selectMonthInCekBulanan(ym) {
+      const picker = document.getElementById("cekBulanPicker");
+      if (picker) picker.value = ym;
+      renderCekKasBulanan();
+    }
+
+    function renderCekKasBulanan() {
+      const tbody = document.getElementById("tabelCekBelumBayarBody");
+      const gridBulan = document.getElementById("daftarBulanTercatatGrid");
+      if (!tbody || !gridBulan) return;
+
+      const defaultMonth = document.getElementById("filterBulan")?.value || "";
+      const picker = document.getElementById("cekBulanPicker");
+      const targetMonth = (picker && picker.value) ? picker.value : defaultMonth;
+      if (picker && !picker.value && targetMonth) picker.value = targetMonth;
+
+      const tarifWajib = Number(appState.config.nominalTagihan) || 0;
+      const bulanLabel = formatNamaBulan(targetMonth);
+
+      document.getElementById("cekBulanLabel").textContent = bulanLabel;
+      document.getElementById("cekBulanTarif").textContent = formatRupiah(tarifWajib);
+      document.getElementById("cekBulanJudulTabel").textContent = bulanLabel;
+
+      const months = getAvailableMonthsList(targetMonth);
+      gridBulan.innerHTML = months.map(ym => {
+        const isSelected = ym === targetMonth;
+        const belumCount = appState.anggota.filter(agt => {
+          const { sisa } = getSisaTagihanAnggota(agt.nama, ym, tarifWajib);
+          return tarifWajib > 0 && sisa > 0;
+        }).length;
+
+        const btnClass = isSelected
+          ? "bg-theme text-white border-theme shadow-sm"
+          : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200";
+        const badgeClass = isSelected
+          ? "bg-white/20 text-white"
+          : (belumCount > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700");
+
+        return `
+          <button type="button" onclick="selectMonthInCekBulanan('${escapeHtml(ym)}')" class="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition ${btnClass}">
+            <span>${escapeHtml(formatNamaBulan(ym))}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">
+              ${belumCount > 0 ? `${belumCount} belum` : "Lunas"}
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      const allStatus = appState.anggota.map(agt => {
+        const { terbayar, sisa } = getSisaTagihanAnggota(agt.nama, targetMonth, tarifWajib);
+        const isLunas = tarifWajib <= 0 || sisa <= 0;
+        return {
+          ...agt,
+          initials: getInitials(agt.nama),
+          terbayar,
+          sisa,
+          isLunas,
+          kondisi: terbayar > 0 && sisa > 0 ? "Kurang Bayar" : "Belum Bayar"
+        };
+      });
+
+      const belumListAll = allStatus.filter(x => !x.isLunas);
+      const lunasListAll = allStatus.filter(x => x.isLunas);
+      const totalKurang = belumListAll.reduce((s, x) => s + x.sisa, 0);
+      const totalTerkumpul = allStatus.reduce((s, x) => s + x.terbayar, 0);
+
+      document.getElementById("cekBulanJumlahBelum").textContent = `${belumListAll.length} Mahasiswa`;
+      document.getElementById("cekBulanTotalKurang").textContent = formatRupiah(totalKurang);
+      document.getElementById("cekBulanJumlahLunas").textContent = `${lunasListAll.length} Mahasiswa`;
+      document.getElementById("cekBulanTerkumpul").textContent = formatRupiah(totalTerkumpul);
+
+      const q = (document.getElementById("searchCekBulanan")?.value || "").toLowerCase().trim();
+      const filteredBelum = belumListAll.filter(r => {
+        if (!q) return true;
+        const hay = `${r.nama} ${r.initials} ${r.semester} ${r.status} ${r.kondisi}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filteredBelum.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-emerald-700 font-semibold text-xs sm:text-sm">✓ Tidak ada mahasiswa yang belum bayar pada ${escapeHtml(bulanLabel)}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredBelum.map(r => {
+        const badgeKondisi = r.kondisi === "Kurang Bayar"
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Kurang Bayar</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Belum Bayar</span>`;
+
+        return `
+          <tr class="hover:bg-rose-50/30 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${escapeHtml(r.nama)} <span class="text-[11px] font-bold text-slate-400">(${r.initials})</span></div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-700">${escapeHtml(r.semester || "-")}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(r.status || "Anggota Aktif")}</div>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap font-semibold text-emerald-700">${formatRupiah(r.terbayar)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold text-rose-700">${formatRupiah(r.sisa)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${badgeKondisi}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="quickBayarKas('${escapeHtml(r.nama)}', ${r.sisa})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition">
+                  Catat Bayar
+                </button>
+                <button onclick="sharePersonalBillWA('${escapeHtml(r.nama)}', '${escapeHtml(r.noWa)}', ${r.sisa}, '${escapeHtml(targetMonth)}')" title="Ingatkan via WA" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function shareCekBulanBelumBayarWA() {
+      const defaultMonth = document.getElementById("filterBulan")?.value || "";
+      const targetMonth = document.getElementById("cekBulanPicker")?.value || defaultMonth;
+      const tarifWajib = Number(appState.config.nominalTagihan) || 0;
+      const cfg = appState.config;
+      const bulanLabel = formatNamaBulan(targetMonth);
+
+      const daftarBelum = [];
+      let totalKurang = 0;
+
+      appState.anggota.forEach(agt => {
+        const { sisa } = getSisaTagihanAnggota(agt.nama, targetMonth, tarifWajib);
+        if (tarifWajib > 0 && sisa > 0) {
+          totalKurang += sisa;
+          daftarBelum.push(`• *${agt.nama}* (${agt.semester || "-"}) — Kurang: *${formatRupiah(sisa)}*`);
+        }
+      });
+
+      let pesan = `Assalamu'alaikum Wr. Wb. rekan-rekan *HIMADIKA*,\n\n`;
+      pesan += `Berikut daftar mahasiswa yang *belum bayar / kurang bayar* kas bulan *${bulanLabel}* (batas bayar tanggal *${cfg.tanggalJatuhTempo || "10"}*):\n\n`;
+      pesan += daftarBelum.length > 0 ? daftarBelum.join("\n") : "Alhamdulillah, seluruh anggota sudah lunas pada bulan ini!";
+      if (totalKurang > 0) {
+        pesan += `\n\nTotal kekurangan bulan ini: *${formatRupiah(totalKurang)}*`;
+      }
+      pesan += `\nRekening / Pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*.\n`;
+      pesan += `Mohon berkenan konfirmasinya jika sudah melakukan pembayaran ya. Terima kasih!\n\n`;
+      pesan += `_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, "_blank");
     }
 
     // --- Pencocokan Nama & Inisial + Pembayaran Kas (Termasuk Kurang Bayar) ---
