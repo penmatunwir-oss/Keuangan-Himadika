@@ -353,6 +353,31 @@
           </div>
 
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar</label>
+            <select id="trxMetode" onchange="handleMetodeChange('trx')" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Cash">Cash (Tunai)</option>
+              <option value="Transfer">Transfer (TF)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Platform / Bank / E-Wallet</label>
+            <select id="trxPlatform" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Tunai Langsung">Tunai Langsung</option>
+              <option value="BCA">BCA</option>
+              <option value="BRI">BRI</option>
+              <option value="Mandiri">Mandiri</option>
+              <option value="BNI">BNI</option>
+              <option value="SeaBank">SeaBank</option>
+              <option value="DANA">DANA</option>
+              <option value="GoPay">GoPay</option>
+              <option value="OVO">OVO</option>
+              <option value="ShopeePay">ShopeePay</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
             <input type="date" id="trxTanggal" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
@@ -373,9 +398,9 @@
             <input type="number" id="trxNominal" min="1" placeholder="Contoh: 50000" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
 
-          <div class="sm:col-span-2 lg:col-span-3">
+          <div class="sm:col-span-2 lg:col-span-1">
             <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Jelas</label>
-            <input type="text" id="trxKeterangan" placeholder="Contoh: Beli air mineral & snack rapat bulanan" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="text" id="trxKeterangan" placeholder="Contoh: Beli air mineral & snack rapat" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
 
           <div class="flex items-end">
@@ -1088,23 +1113,6 @@
         console.warn("POST ke Google Apps Script gagal:", err);
         return { status: "offline_fallback", message: err.message };
       }
-    }
-
-    async function postToCloud(payload) {
-      const activeUrl = getActiveGasUrl();
-      if (activeUrl.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
-        showToast("Harap pasang URL /exec Google Apps Script di index.html terlebih dahulu!", "warning");
-        return null;
-      }
-      const res = await fetch(activeUrl, {
-        method: "POST",
-        redirect: "follow",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
     }
 
     function loadDemoFallback() {
