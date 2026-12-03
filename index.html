@@ -1105,10 +1105,19 @@
           },
           body: JSON.stringify(payload)
         });
+        const rawText = await res.text();
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(`HTTP ${res.status}: ${rawText}`);
         }
-        return await res.json();
+        try {
+          return JSON.parse(rawText);
+        } catch (parseErr) {
+          // Jika Google mengembalikan halaman HTML (misal izin akses belum diset ke Anyone)
+          if (rawText.includes("accounts.google.com") || rawText.includes("Sign in")) {
+            return { status: "error", message: "Akses Web App Apps Script belum diatur ke 'Anyone' (Siapa saja)." };
+          }
+          return { status: "error", message: "Respons server tidak valid." };
+        }
       } catch (err) {
         console.warn("POST ke Google Apps Script gagal:", err);
         return { status: "offline_fallback", message: err.message };
@@ -1787,8 +1796,23 @@
         closeEditTrxModal();
         await fetchAllData(false);
         showToast("Tanggal & catatan transaksi berhasil diperbarui!", "success");
+      } else if (res && res.status === "offline_fallback") {
+        // Perbarui tampilan lokal jika koneksi POST diblokir/offline, lalu beri tahu pengguna
+        const idx = appState.transaksi.findIndex(t => String(t.id) === String(id));
+        if (idx !== -1) {
+          appState.transaksi[idx] = {
+            ...appState.transaksi[idx],
+            ...updatedData,
+            masuk: jenis === "Masuk" ? nominal : 0,
+            keluar: jenis === "Keluar" ? nominal : 0
+          };
+        }
+        closeEditTrxModal();
+        renderAllViews();
+        showToast("Tersimpan lokal; periksa deployment Apps Script ('Anyone' & New version) agar sinkron ke Sheets.", "warning");
       } else {
-        showToast("Gagal memperbarui transaksi. Pastikan Code.gs sudah diperbarui.", "error");
+        const errMsg = (res && res.message) ? res.message : "Pastikan Code.gs sudah diperbarui & di-deploy versi baru.";
+        showToast("Gagal memperbarui transaksi: " + errMsg, "error");
       }
     }
 
