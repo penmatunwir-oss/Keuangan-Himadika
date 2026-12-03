@@ -52,7 +52,7 @@
       <div class="flex flex-col items-center text-center mb-6">
         <div id="gateLogoContainer" class="w-16 h-16 rounded-2xl bg-theme text-white flex items-center justify-center text-2xl shadow-lg mb-4 overflow-hidden">
           <i id="gateLogoIcon" class="fa-solid fa-shield-halved"></i>
-          <img id="gateLogoImg" src="" alt="Logo" class="w-full h-full object-cover hidden" onerror="handleLogoImgError('gate')">
+          <img id="gateLogoImg" src="" alt="Logo" class="w-full h-full object-cover hidden" onerror="window.handleLogoImgError ? window.handleLogoImgError('gate') : (this.classList.add('hidden'), this.removeAttribute('src'))">
         </div>
         <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tracking-wide uppercase mb-2">
           Akses Terbatas Pengurus
@@ -111,7 +111,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <div id="headerLogoBox" class="w-11 h-11 rounded-xl bg-theme text-white flex items-center justify-center text-xl shadow-sm shrink-0 overflow-hidden">
             <i id="headerLogoIcon" class="fa-solid fa-wallet"></i>
-            <img id="headerLogoImg" src="" alt="Logo Aplikasi" class="w-full h-full object-cover hidden" onerror="handleLogoImgError('header')">
+            <img id="headerLogoImg" src="" alt="Logo Aplikasi" class="w-full h-full object-cover hidden" onerror="window.handleLogoImgError ? window.handleLogoImgError('header') : (this.classList.add('hidden'), this.removeAttribute('src'))">
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -197,9 +197,9 @@
             <div class="w-11 h-11 rounded-xl bg-teal-100 text-theme flex items-center justify-center text-lg shrink-0">
               <i class="fa-solid fa-hand-holding-dollar"></i>
             </div>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Catat Iuran Kas</div>
-              <div class="text-[11px] text-slate-500">Input bayar / kurang bayar</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Catat Iuran Kas</div>
+              <div class="text-[11px] text-slate-500 truncate">Tandai anggota bayar</div>
             </div>
           </button>
 
@@ -207,9 +207,9 @@
             <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg shrink-0">
               <i class="fa-solid fa-receipt"></i>
             </div>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Masuk / Keluar Lain</div>
-              <div class="text-[11px] text-slate-500">Donasi, sponsor &amp; belanja</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Masuk / Keluar Lain</div>
+              <div class="text-[11px] text-slate-500 truncate">Pengeluaran &amp; pemasukan</div>
             </div>
           </button>
 
@@ -217,322 +217,266 @@
             <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
               <i class="fa-brands fa-whatsapp text-xl"></i>
             </div>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Laporan ke WA</div>
-              <div class="text-[11px] text-slate-500">Rekap periode terpilih</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Laporan ke WA</div>
+              <div class="text-[11px] text-slate-500 truncate">Kirim rekap ke grup</div>
             </div>
           </button>
 
           <button onclick="switchTab('pengaturan')" class="bg-white hover:bg-amber-50/60 border border-slate-200/90 hover:border-amber-300 rounded-2xl p-4 text-left shadow-sm transition flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
-              <i class="fa-solid fa-palette"></i>
+              <i class="fa-solid fa-sliders"></i>
             </div>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold text-slate-900">Atur &amp; Edit Web</div>
-              <div class="text-[11px] text-slate-500">Logo, huruf, warna &amp; kategori</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Atur &amp; Edit Web</div>
+              <div class="text-[11px] text-slate-500 truncate">Logo, huruf, warna &amp; PIN</div>
             </div>
           </button>
         </div>
 
-        <!-- Bar Filter Periode Perbulan / Pertahun -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-teal-50 text-theme flex items-center justify-center text-lg shrink-0">
-              <i class="fa-solid fa-calendar-days"></i>
+        <!-- Bar Pilihan Periode Laporan (Perbulan & Pertahun) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Laporan Keuangan Kas</h2>
+              <span id="badgeModePeriode" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-theme border border-teal-200">Mode: Perbulan</span>
             </div>
-            <div>
-              <label for="filterBulan" class="text-xs font-bold text-slate-700 block">Periode Laporan Kas (Perbulan / Pertahun)</label>
-              <span class="text-xs text-slate-500">Batas bayar tiap tanggal <strong id="lblJatuhTempo" class="text-slate-800">10</strong> (Pengingat otomatis muncul H-3)</span>
-            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Periode aktif: <strong id="lblBulanAktif" class="text-slate-800">-</strong> • Tarif kas wajib: <strong id="lblTarifWajib" class="text-slate-800">Rp 0</strong> • Jatuh tempo tgl <strong id="lblJatuhTempo" class="text-slate-800">10</strong>
+            </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <select id="modePeriodeLaporan" onchange="handlePeriodeModeChange()" class="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <option value="bulanan">Laporan Perbulan</option>
+            <select id="modePeriodeLaporan" onchange="handlePeriodeModeChange()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="bulanan" selected>Laporan Perbulan</option>
               <option value="tahunan">Laporan Pertahun</option>
             </select>
-            <input type="month" id="filterBulan" onchange="renderAllViews()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
-            <select id="filterTahun" onchange="renderAllViews()" class="hidden border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+            <input type="month" id="filterBulan" onchange="renderAllViews()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <select id="filterTahun" onchange="renderAllViews()" class="hidden border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
             <button onclick="shareMonthlyReportWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
               <i class="fa-brands fa-whatsapp text-base"></i>
-              <span>Kirim Laporan ke WA</span>
+              <span>Kirim Laporan WA</span>
             </button>
           </div>
         </div>
 
-        <!-- 3 Kartu Utama: Total Keseluruhan, Pemasukan Periode, Pengeluaran Periode -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Keseluruhan Dana</span>
-              <span class="w-9 h-9 rounded-xl bg-teal-50 text-theme flex items-center justify-center">
-                <i class="fa-solid fa-vault"></i>
-              </span>
-            </div>
-            <div id="statTotalSaldo" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rp 0</div>
-            <p class="text-xs text-slate-500 mt-1">Akumulasi seluruh dana masuk dikurangi keluar</p>
+        <!-- Kartu Statistik Utama -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="text-xs font-bold uppercase text-slate-400">Sisa Saldo Kas Keseluruhan</div>
+            <div id="statTotalSaldo" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Akumulasi seluruh dana masuk dikurangi keluar</div>
           </div>
 
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span id="lblTitleMasukPeriode" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pemasukan Periode Ini</span>
-              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i class="fa-solid fa-arrow-down-long"></i>
-              </span>
-            </div>
-            <div id="statMasukBulan" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">Rp 0</div>
-            <p id="lblSubMasukPeriode" class="text-xs text-slate-500 mt-1">Total dana masuk pada periode terpilih</p>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-emerald-200/80">
+            <div id="lblTitleMasukPeriode" class="text-xs font-bold uppercase text-emerald-700">Pemasukan</div>
+            <div id="statMasukBulan" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
+            <div id="lblSubMasukPeriode" class="text-[11px] text-slate-500 mt-1">Total dana masuk pada periode terpilih</div>
           </div>
 
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span id="lblTitleKeluarPeriode" class="text-xs font-bold uppercase tracking-wider text-rose-700">Pengeluaran Periode Ini</span>
-              <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                <i class="fa-solid fa-arrow-up-long"></i>
-              </span>
-            </div>
-            <div id="statKeluarBulan" class="text-2xl sm:text-3xl font-extrabold text-rose-600">Rp 0</div>
-            <p id="lblSubKeluarPeriode" class="text-xs text-slate-500 mt-1">Total dana keluar pada periode terpilih</p>
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200/80">
+            <div id="lblTitleKeluarPeriode" class="text-xs font-bold uppercase text-rose-700">Pengeluaran</div>
+            <div id="statKeluarBulan" class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-1">Rp 0</div>
+            <div id="lblSubKeluarPeriode" class="text-[11px] text-slate-500 mt-1">Total dana keluar pada periode terpilih</div>
           </div>
         </div>
 
-        <!-- Rincian Total Masing-Masing Pemasukan -->
+        <!-- Rincian Masing-Masing Pemasukan -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Total Masing-Masing Pemasukan</h2>
-              <p class="text-xs text-slate-500">Rincian akumulasi per sumber/kategori pemasukan (<span id="lblPeriodeRincian" class="font-semibold text-slate-700">Periode Aktif</span>)</p>
+              <h3 class="text-sm font-extrabold text-slate-800">Rincian Masing-Masing Pemasukan (<span id="lblPeriodeRincian">-</span>)</h3>
+              <p class="text-xs text-slate-500">Rekap total per kategori pemasukan pada periode yang dipilih.</p>
             </div>
-            <span id="statTotalSemuaPemasukan" class="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 self-start sm:self-auto">
-              Total Pemasukan: Rp 0
-            </span>
+            <span id="statTotalSemuaPemasukan" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Total Pemasukan: Rp 0</span>
           </div>
           <div id="kategoriPemasukanGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
         </div>
 
-        <!-- Buku Kas Terpisah (Pemasukan Uang Kas, Pemasukan Lainnya, Pengeluaran, Lainnya) -->
-        <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-            <div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Buku Kas Terpisah <span id="lblBulanAktif" class="text-theme">-</span></h3>
-              <p class="text-xs text-slate-500">Dipisahkan rapi antara Pemasukan Uang Kas, Pemasukan Lainnya, Pengeluaran, dan kategori Lainnya</p>
+        <!-- Buku Kas Terpisah 4 Bagian -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- 1. Pemasukan Uang Kas -->
+          <div class="bg-white rounded-2xl shadow-sm border border-emerald-200/80 overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-emerald-900">1. Pemasukan Uang Kas</h3>
+              <span id="subTotalKasBulan" class="text-xs font-extrabold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">Rp 0</span>
             </div>
-            <span id="badgeModePeriode" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-theme self-start sm:self-auto">Mode: Perbulan</span>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Keterangan</th>
+                    <th class="py-2.5 px-3 text-right">Masuk</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKasBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            <!-- 1. Pemasukan Uang Kas -->
-            <div class="bg-white rounded-2xl shadow-sm border border-emerald-200/90 overflow-hidden flex flex-col">
-              <div class="px-4 py-3.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-coins"></i></span>
-                  <div>
-                    <h4 class="text-sm font-extrabold text-slate-900">1. Pemasukan Uang Kas</h4>
-                    <p class="text-[11px] text-slate-500">Iuran kas wajib anggota</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] font-bold uppercase text-emerald-700">Subtotal</div>
-                  <div id="subTotalKasBulan" class="text-sm font-extrabold text-emerald-700">Rp 0</div>
-                </div>
-              </div>
-              <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
-                      <th class="py-2.5 px-3">Tanggal</th>
-                      <th class="py-2.5 px-3">Keterangan</th>
-                      <th class="py-2.5 px-3 text-right text-emerald-700">Masuk</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tabelKasBulanBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                </table>
-              </div>
+          <!-- 2. Pemasukan Lainnya -->
+          <div class="bg-white rounded-2xl shadow-sm border border-teal-200/80 overflow-hidden">
+            <div class="px-4 py-3 bg-teal-50/70 border-b border-teal-100 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-teal-900">2. Pemasukan Lainnya</h3>
+              <span id="subTotalMasukLainBulan" class="text-xs font-extrabold text-teal-700 bg-white px-2.5 py-1 rounded-lg border border-teal-200">Rp 0</span>
             </div>
-
-            <!-- 2. Pemasukan Lainnya -->
-            <div class="bg-white rounded-2xl shadow-sm border border-teal-200/90 overflow-hidden flex flex-col">
-              <div class="px-4 py-3.5 bg-teal-50/70 border-b border-teal-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-hand-holding-heart"></i></span>
-                  <div>
-                    <h4 class="text-sm font-extrabold text-slate-900">2. Pemasukan Lainnya</h4>
-                    <p class="text-[11px] text-slate-500">Donasi, sponsor, hibah &amp; dana masuk non-kas</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] font-bold uppercase text-teal-700">Subtotal</div>
-                  <div id="subTotalMasukLainBulan" class="text-sm font-extrabold text-teal-700">Rp 0</div>
-                </div>
-              </div>
-              <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
-                      <th class="py-2.5 px-3">Tanggal</th>
-                      <th class="py-2.5 px-3">Keterangan</th>
-                      <th class="py-2.5 px-3 text-right text-emerald-700">Masuk</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tabelMasukLainBulanBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                </table>
-              </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Keterangan</th>
+                    <th class="py-2.5 px-3 text-right">Masuk</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelMasukLainBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
             </div>
+          </div>
 
-            <!-- 3. Pengeluaran -->
-            <div class="bg-white rounded-2xl shadow-sm border border-rose-200/90 overflow-hidden flex flex-col">
-              <div class="px-4 py-3.5 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-money-bill-transfer"></i></span>
-                  <div>
-                    <h4 class="text-sm font-extrabold text-slate-900">3. Pengeluaran</h4>
-                    <p class="text-[11px] text-slate-500">Konsumsi, perlengkapan, operasional &amp; kegiatan</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] font-bold uppercase text-rose-700">Subtotal</div>
-                  <div id="subTotalKeluarBulan" class="text-sm font-extrabold text-rose-700">Rp 0</div>
-                </div>
-              </div>
-              <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
-                      <th class="py-2.5 px-3">Tanggal</th>
-                      <th class="py-2.5 px-3">Keterangan</th>
-                      <th class="py-2.5 px-3 text-right text-rose-700">Keluar</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tabelKeluarBulanBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                </table>
-              </div>
+          <!-- 3. Pengeluaran -->
+          <div class="bg-white rounded-2xl shadow-sm border border-rose-200/80 overflow-hidden">
+            <div class="px-4 py-3 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-rose-900">3. Pengeluaran</h3>
+              <span id="subTotalKeluarBulan" class="text-xs font-extrabold text-rose-700 bg-white px-2.5 py-1 rounded-lg border border-rose-200">Rp 0</span>
             </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Keterangan</th>
+                    <th class="py-2.5 px-3 text-right">Keluar</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKeluarBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
 
-            <!-- 4. Lainnya -->
-            <div class="bg-white rounded-2xl shadow-sm border border-amber-200/90 overflow-hidden flex flex-col">
-              <div class="px-4 py-3.5 bg-amber-50/70 border-b border-amber-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-layer-group"></i></span>
-                  <div>
-                    <h4 class="text-sm font-extrabold text-slate-900">4. Lainnya</h4>
-                    <p class="text-[11px] text-slate-500">Denda, penyesuaian &amp; kategori lain-lain</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] font-bold uppercase text-amber-700">Subtotal</div>
-                  <div id="subTotalLainnyaBulan" class="text-sm font-extrabold text-amber-700">Rp 0</div>
-                </div>
-              </div>
-              <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-slate-50/80 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
-                      <th class="py-2.5 px-3">Tanggal</th>
-                      <th class="py-2.5 px-3">Keterangan</th>
-                      <th class="py-2.5 px-3 text-right text-slate-700">Nominal</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tabelLainnyaBulanBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                </table>
-              </div>
+          <!-- 4. Lainnya -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-800">4. Lainnya</h3>
+              <span id="subTotalLainnyaBulan" class="text-xs font-extrabold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">Rp 0</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Keterangan</th>
+                    <th class="py-2.5 px-3 text-right">Nominal</th>
+                    <th class="py-2.5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelLainnyaBulanBody" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
             </div>
           </div>
         </div>
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 2: PEMBAYARAN & TAGIHAN KAS (INISIAL + KURANG BAYAR + EDIT/DEL) -->
+      <!-- TAB 2: PEMBAYARAN & TAGIHAN KAS                                     -->
       <!-- =================================================================== -->
       <section id="view-tagihan" class="hidden space-y-6 animate-fade">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Pembayaran &amp; Tagihan Kas Mahasiswa</h2>
-            <p class="text-xs text-slate-500">
-              Periode: <strong id="lblBulanTagihan" class="text-slate-800">-</strong> &bull;
-              Tarif Wajib: <strong id="lblTarifWajib" class="text-theme">Rp 0</strong> &bull;
-              Batas Tanggal: <strong id="lblBatasTanggalTagihan" class="text-slate-800">10</strong>
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="shareAllBillsWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
-              <i class="fa-brands fa-whatsapp text-base"></i>
-              <span>Kirim Rekap Tagihan ke Grup WA</span>
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="space-y-1">
+              <h2 class="text-lg font-extrabold text-slate-900">Catat Pembayaran Kas (<span id="lblBulanTagihan">-</span>)</h2>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>Batas bayar tanggal <strong id="lblBatasTanggalTagihan" class="text-slate-700">10</strong></span>
+                <span class="text-slate-300">•</span>
+                <span id="infoSisaTagihanDipilih" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-bold border border-teal-200/80">Sisa Tagihan: Rp 0</span>
+              </div>
+            </div>
+            <button type="button" onclick="shareAllBillsWA()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 self-start sm:self-auto shrink-0 shadow-sm transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Rekap Tagihan WA</span>
             </button>
           </div>
-        </div>
 
-        <!-- Form Input Cepat Pembayaran Kas (Pencocokan Nama/Inisial + Kurang Bayar) -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-teal-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-bolt text-theme"></i>
-                <span>Catat Pembayaran Kas Cepat (Mendukung Kurang Bayar / Cicilan)</span>
-              </h3>
-              <p class="text-xs text-slate-500">Ketik nama atau inisial (misal: <strong class="text-slate-700">BS</strong> untuk Budi Santoso), pilih tanggal, metode/platform, lalu isi nominal (bisa bayar sebagian/cicilan).</p>
-            </div>
-            <span id="infoSisaTagihanDipilih" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
-              Sisa Tagihan: Rp 0
-            </span>
-          </div>
-
-          <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
-            <div class="lg:col-span-2">
-              <label for="quickKasCari" class="block text-xs font-bold text-slate-600 mb-1">Cari Nama / Inisial</label>
-              <input type="text" id="quickKasCari" list="datalistAnggotaInisial" oninput="handleCariAnggotaInput()" placeholder="Ketik nama atau inisial (cth: BS)..."
-                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <datalist id="datalistAnggotaInisial"></datalist>
-            </div>
-
-            <div>
-              <label for="quickKasAnggota" class="block text-xs font-bold text-slate-600 mb-1">Mahasiswa</label>
-              <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
-            </div>
-
-            <div>
-              <label for="quickKasTanggal" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Bayar</label>
-              <input type="date" id="quickKasTanggal" onchange="handleQuickKasDateChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-            </div>
-
-            <div>
-              <label for="quickKasBulanTagihan" class="block text-xs font-bold text-slate-600 mb-1">Bulan Kas</label>
-              <input type="month" id="quickKasBulanTagihan" onchange="autoFillSisaTagihan()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-            </div>
-
-            <div>
-              <label for="quickKasMetode" class="block text-xs font-bold text-slate-600 mb-1">Metode</label>
-              <select id="quickKasMetode" onchange="syncDefaultPlatform('quickKasMetode', 'quickKasPlatform')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
-                <option value="Cash">Cash (Tunai)</option>
-                <option value="Transfer">Transfer (TF)</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="quickKasPlatform" class="block text-xs font-bold text-slate-600 mb-1">Platform</label>
-              <input type="text" id="quickKasPlatform" list="platformList" value="Tunai Langsung" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-            </div>
-
-            <div class="flex gap-2">
-              <div class="flex-1">
-                <label for="quickKasNominal" class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp)</label>
-                <input type="number" id="quickKasNominal" min="1" required oninput="updatePreviewKurangBayar()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <form onsubmit="submitBayarKasCepat(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="sm:col-span-1 lg:col-span-3">
+                <label for="quickKasCari" class="block text-xs font-bold text-slate-600 mb-1.5">Cari Nama / Inisial</label>
+                <input type="text" id="quickKasCari" list="datalistAnggotaInisial" oninput="handleCariAnggotaInput()" placeholder="Ketik nama atau BS..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <datalist id="datalistAnggotaInisial"></datalist>
               </div>
-              <button type="submit" class="bg-theme bg-theme-hover text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition shrink-0 h-[38px]">
-                Bayar
-              </button>
+
+              <div class="sm:col-span-1 lg:col-span-5">
+                <label for="quickKasAnggota" class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Mahasiswa</label>
+                <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"></select>
+              </div>
+
+              <div class="sm:col-span-1 lg:col-span-2">
+                <label for="quickKasTanggal" class="block text-xs font-bold text-slate-600 mb-1.5">Tanggal Bayar</label>
+                <input type="date" id="quickKasTanggal" onchange="handleQuickKasDateChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              </div>
+
+              <div class="sm:col-span-1 lg:col-span-2">
+                <label for="quickKasJumlahBulan" class="block text-xs font-bold text-slate-600 mb-1.5">Jumlah Bulan</label>
+                <select id="quickKasJumlahBulan" onchange="autoFillSisaTagihan()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+                  <option value="1" selected>1 Bulan</option>
+                  <option value="2">2 Bulan Sekaligus</option>
+                  <option value="3">3 Bulan Sekaligus</option>
+                  <option value="4">4 Bulan Sekaligus</option>
+                  <option value="5">5 Bulan Sekaligus</option>
+                  <option value="6">6 Bulan Sekaligus</option>
+                  <option value="12">12 Bulan (1 Tahun)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="sm:col-span-1 lg:col-span-3">
+                <label for="quickKasMetode" class="block text-xs font-bold text-slate-600 mb-1.5">Metode Bayar</label>
+                <select id="quickKasMetode" onchange="syncDefaultPlatform('quickKasMetode', 'quickKasPlatform')" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+                  <option value="Cash">Cash (Tunai)</option>
+                  <option value="Transfer">Transfer (TF)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-1 lg:col-span-3">
+                <label for="quickKasPlatform" class="block text-xs font-bold text-slate-600 mb-1.5">Platform / Bank / E-Wallet</label>
+                <input type="text" id="quickKasPlatform" list="platformList" value="Tunai Langsung" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              </div>
+
+              <div class="sm:col-span-1 lg:col-span-3">
+                <label for="quickKasNominal" class="block text-xs font-bold text-slate-600 mb-1.5">Nominal Bayar (Rp)</label>
+                <input type="number" id="quickKasNominal" min="1" required oninput="updatePreviewKurangBayar()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              </div>
+
+              <div class="sm:col-span-1 lg:col-span-3">
+                <button type="submit" class="w-full bg-theme bg-theme-hover text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Simpan Pembayaran Kas</span>
+                </button>
+              </div>
             </div>
           </form>
-          <p id="previewStatusCicilan" class="text-xs text-slate-500 mt-2.5"></p>
+
+          <div class="pt-3 border-t border-slate-100">
+            <p id="previewStatusCicilan" class="text-xs text-slate-600 min-h-[1rem]"></p>
+          </div>
         </div>
 
         <!-- Tabel Status Tagihan Mahasiswa -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="text-sm font-extrabold text-slate-800">Daftar Tagihan &amp; Status Pembayaran Bulan Ini</h3>
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Daftar Tagihan &amp; Status Pembayaran Bulan Ini</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Pantau status lunas, cicilan kurang bayar, atau belum bayar setiap mahasiswa.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <input type="text" id="searchTagihan" oninput="renderTagihanAnggota(document.getElementById('filterBulan').value, Number(appState.config.nominalTagihan)||0)" placeholder="Cari nama / inisial / semester..."
-                class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <select id="filterStatusTagihan" onchange="renderTagihanAnggota(document.getElementById('filterBulan').value, Number(appState.config.nominalTagihan)||0)" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white">
+                class="w-full sm:w-64 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <select id="filterStatusTagihan" onchange="renderTagihanAnggota(document.getElementById('filterBulan').value, Number(appState.config.nominalTagihan)||0)" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white font-medium">
                 <option value="ALL">Semua Status</option>
                 <option value="LUNAS">Sudah Lunas</option>
                 <option value="KURANG">Kurang Bayar (Cicilan)</option>
@@ -543,7 +487,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <th class="py-3 px-4">Mahasiswa</th>
                   <th class="py-3 px-4">Semester &amp; Status</th>
                   <th class="py-3 px-4 text-right">Terbayar</th>
@@ -559,18 +503,18 @@
 
         <!-- Tabel Riwayat Pembayaran Kas (Edit & Hapus Jika Salah Input) -->
         <div class="bg-white rounded-2xl shadow-sm border border-teal-200/80 overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-800">Riwayat Pembayaran Kas Tercatat (<span id="lblBulanRiwayatKas">-</span>)</h3>
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Riwayat Pembayaran Kas Tercatat (<span id="lblBulanRiwayatKas">-</span>)</h3>
               <p class="text-xs text-slate-500">Salah input nama, tanggal, metode/platform, atau nominal kas? Klik ikon pensil untuk mengedit atau ikon sampah untuk menghapus.</p>
             </div>
             <input type="text" id="searchRiwayatKas" oninput="renderRiwayatKasBulan(document.getElementById('filterBulan').value)" placeholder="Cari nama / metode / platform..."
-              class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              class="w-full md:w-64 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-teal-50/50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                <tr class="bg-teal-50/50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                   <th class="py-3 px-4">Tanggal</th>
                   <th class="py-3 px-4">Mahasiswa</th>
                   <th class="py-3 px-4">Keterangan &amp; Metode</th>
@@ -1144,11 +1088,13 @@
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
 
-      document.getElementById("filterBulan").value = `${yyyy}-${mm}`;
+      const filterBulanEl = document.getElementById("filterBulan");
+      if (filterBulanEl) filterBulanEl.value = `${yyyy}-${mm}`;
       const cekBulanEl = document.getElementById("cekBulanPicker");
       if (cekBulanEl) cekBulanEl.value = `${yyyy}-${mm}`;
       populateYearOptions(yyyy);
-      document.getElementById("trxTanggal").value = `${yyyy}-${mm}-${dd}`;
+      const trxTanggalEl = document.getElementById("trxTanggal");
+      if (trxTanggalEl) trxTanggalEl.value = `${yyyy}-${mm}-${dd}`;
       const qKasTgl = document.getElementById("quickKasTanggal");
       if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
       const qKasBln = document.getElementById("quickKasBulanTagihan");
@@ -1418,15 +1364,15 @@
       root.style.setProperty("--font-scale", size);
 
       document.title = `${cfg.appTitle || "Kas Digital"} - Pengurus`;
-      document.getElementById("headerTitle").textContent = cfg.appTitle || "KAS DIGITAL TERPADU";
-      document.getElementById("headerSubtitle").textContent = cfg.appSubtitle || "";
-      document.getElementById("gateTitle").textContent = cfg.appTitle || "KAS DIGITAL TERPADU";
-      document.getElementById("gateSubtitle").innerHTML = `Halaman ini khusus untuk <strong>Bendahara</strong> &amp; <strong>Ketua</strong>. Masukkan PIN untuk membuka data kas.`;
-      document.getElementById("announcementText").textContent = cfg.catatanPengumuman || "";
-      document.getElementById("footerText").textContent = cfg.footerText || "";
-      document.getElementById("lblJatuhTempo").textContent = cfg.tanggalJatuhTempo || "10";
-      document.getElementById("lblBatasTanggalTagihan").textContent = cfg.tanggalJatuhTempo || "10";
-      document.getElementById("lblTarifWajib").textContent = formatRupiah(cfg.nominalTagihan || 0);
+      setElementText("headerTitle", cfg.appTitle || "KAS DIGITAL TERPADU");
+      setElementText("headerSubtitle", cfg.appSubtitle || "");
+      setElementText("gateTitle", cfg.appTitle || "KAS DIGITAL TERPADU");
+      setElementHtml("gateSubtitle", `Halaman ini khusus untuk <strong>Bendahara</strong> &amp; <strong>Ketua</strong>. Masukkan PIN untuk membuka data kas.`);
+      setElementText("announcementText", cfg.catatanPengumuman || "");
+      setElementText("footerText", cfg.footerText || "");
+      setElementText("lblJatuhTempo", cfg.tanggalJatuhTempo || "10");
+      setElementText("lblBatasTanggalTagihan", cfg.tanggalJatuhTempo || "10");
+      setElementText("lblTarifWajib", formatRupiah(cfg.nominalTagihan || 0));
 
       applyLogoDisplay("header", cfg.logoUrl, cfg.logoIcon);
       applyLogoDisplay("gate", cfg.logoUrl, cfg.logoIcon);
@@ -1459,10 +1405,12 @@
         imgEl.removeAttribute("src");
       }
       if (iconEl) {
-        iconEl.className = `fa-solid ${appState.config.logoIcon || "fa-wallet"}`;
+        const cfg = (typeof appState !== "undefined" && appState && appState.config) ? appState.config : DEFAULT_CONFIG;
+        iconEl.className = `fa-solid ${cfg.logoIcon || "fa-wallet"}`;
         iconEl.classList.remove("hidden");
       }
     }
+    window.handleLogoImgError = handleLogoImgError;
 
     function fillConfigForm() {
       const cfg = appState.config || DEFAULT_CONFIG;
@@ -1604,15 +1552,17 @@
     }
 
     function handlePeriodeModeChange() {
-      const mode = document.getElementById("modePeriodeLaporan").value;
+      const modeEl = document.getElementById("modePeriodeLaporan");
       const bulanInput = document.getElementById("filterBulan");
       const tahunSelect = document.getElementById("filterTahun");
+      if (!modeEl) return;
+      const mode = modeEl.value;
       if (mode === "tahunan") {
-        bulanInput.classList.add("hidden");
-        tahunSelect.classList.remove("hidden");
+        if (bulanInput) bulanInput.classList.add("hidden");
+        if (tahunSelect) tahunSelect.classList.remove("hidden");
       } else {
-        bulanInput.classList.remove("hidden");
-        tahunSelect.classList.add("hidden");
+        if (bulanInput) bulanInput.classList.remove("hidden");
+        if (tahunSelect) tahunSelect.classList.add("hidden");
       }
       renderAllViews();
     }
@@ -1620,7 +1570,7 @@
     function getActivePeriodeFilter() {
       const modeEl = document.getElementById("modePeriodeLaporan");
       const mode = modeEl ? modeEl.value : "bulanan";
-      const selectedMonth = document.getElementById("filterBulan").value;
+      const selectedMonth = document.getElementById("filterBulan")?.value || "";
       const currentYear = new Date().getFullYear();
       populateYearOptions(currentYear);
       const yearSelect = document.getElementById("filterTahun");
@@ -1644,23 +1594,31 @@
       };
     }
 
+    function setElementText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function setElementHtml(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    }
+
     // --- Render Seluruh Tampilan ---
     function renderAllViews() {
-      const selectedMonth = document.getElementById("filterBulan").value;
+      const selectedMonth = document.getElementById("filterBulan")?.value || "";
       const periode = getActivePeriodeFilter();
       const namaBulanIndo = formatNamaBulan(selectedMonth);
       const tarifWajib = Number(appState.config.nominalTagihan) || 0;
 
-      document.getElementById("lblBulanAktif").textContent = periode.label;
-      document.getElementById("lblBulanTagihan").textContent = namaBulanIndo;
-      const lblRiwayatKas = document.getElementById("lblBulanRiwayatKas");
-      if (lblRiwayatKas) lblRiwayatKas.textContent = namaBulanIndo;
-      document.getElementById("lblPeriodeRincian").textContent = periode.label;
-      document.getElementById("badgeModePeriode").textContent = periode.mode === "tahunan" ? "Mode: Pertahun" : "Mode: Perbulan";
-      document.getElementById("lblTitleMasukPeriode").textContent = periode.mode === "tahunan" ? `Pemasukan (${periode.label})` : `Pemasukan (${periode.shortLabel})`;
-      document.getElementById("lblTitleKeluarPeriode").textContent = periode.mode === "tahunan" ? `Pengeluaran (${periode.label})` : `Pengeluaran (${periode.shortLabel})`;
-      document.getElementById("lblSubMasukPeriode").textContent = `Total dana masuk pada ${periode.label}`;
-      document.getElementById("lblSubKeluarPeriode").textContent = `Total dana keluar pada ${periode.label}`;
+      setElementText("lblBulanAktif", periode.label);
+      setElementText("lblBulanTagihan", namaBulanIndo);
+      setElementText("lblPeriodeRincian", periode.label);
+      setElementText("badgeModePeriode", periode.mode === "tahunan" ? "Mode: Pertahun" : "Mode: Perbulan");
+      setElementText("lblTitleMasukPeriode", periode.mode === "tahunan" ? `Pemasukan (${periode.label})` : `Pemasukan (${periode.shortLabel})`);
+      setElementText("lblTitleKeluarPeriode", periode.mode === "tahunan" ? `Pengeluaran (${periode.label})` : `Pengeluaran (${periode.shortLabel})`);
+      setElementText("lblSubMasukPeriode", `Total dana masuk pada ${periode.label}`);
+      setElementText("lblSubKeluarPeriode", `Total dana keluar pada ${periode.label}`);
 
       let totalSaldoAll = 0;
       let masukPeriode = 0;
@@ -1682,26 +1640,28 @@
         }
       });
 
-      document.getElementById("statTotalSaldo").textContent = formatRupiah(totalSaldoAll);
-      document.getElementById("statMasukBulan").textContent = formatRupiah(masukPeriode);
-      document.getElementById("statKeluarBulan").textContent = formatRupiah(keluarPeriode);
-      document.getElementById("statTotalSemuaPemasukan").textContent = `Total Pemasukan: ${formatRupiah(masukPeriode)}`;
+      setElementText("statTotalSaldo", formatRupiah(totalSaldoAll));
+      setElementText("statMasukBulan", formatRupiah(masukPeriode));
+      setElementText("statKeluarBulan", formatRupiah(keluarPeriode));
+      setElementText("statTotalSemuaPemasukan", `Total Pemasukan: ${formatRupiah(masukPeriode)}`);
 
       // Render Rincian Masing-Masing Pemasukan
       const katGrid = document.getElementById("kategoriPemasukanGrid");
       const katEntries = Object.entries(kategoriMasukMap);
-      if (katEntries.length === 0) {
-        katGrid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">Belum ada pemasukan tercatat pada ${escapeHtml(periode.label)}.</div>`;
-      } else {
-        katGrid.innerHTML = katEntries.map(([kat, jumlah]) => `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-700 truncate">${escapeHtml(kat)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(periode.label)}</div>
+      if (katGrid) {
+        if (katEntries.length === 0) {
+          katGrid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-3">Belum ada pemasukan tercatat pada ${escapeHtml(periode.label)}.</div>`;
+        } else {
+          katGrid.innerHTML = katEntries.map(([kat, jumlah]) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-700 truncate">${escapeHtml(kat)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(periode.label)}</div>
+              </div>
+              <div class="text-sm font-extrabold text-emerald-700 shrink-0">${formatRupiah(jumlah)}</div>
             </div>
-            <div class="text-sm font-extrabold text-emerald-700 shrink-0">${formatRupiah(jumlah)}</div>
-          </div>
-        `).join("");
+          `).join("");
+        }
       }
 
       // Filter Transaksi Sesuai Periode (Perbulan atau Pertahun)
@@ -1736,10 +1696,10 @@
       const sumKeluar = keluarList.reduce((s, x) => s + (Number(x.keluar) || 0), 0);
       const sumLainnya = lainnyaList.reduce((s, x) => s + ((Number(x.masuk) || 0) - (Number(x.keluar) || 0)), 0);
 
-      document.getElementById("subTotalKasBulan").textContent = formatRupiah(sumKas);
-      document.getElementById("subTotalMasukLainBulan").textContent = formatRupiah(sumMasukLain);
-      document.getElementById("subTotalKeluarBulan").textContent = formatRupiah(sumKeluar);
-      document.getElementById("subTotalLainnyaBulan").textContent = formatRupiah(Math.abs(sumLainnya));
+      setElementText("subTotalKasBulan", formatRupiah(sumKas));
+      setElementText("subTotalMasukLainBulan", formatRupiah(sumMasukLain));
+      setElementText("subTotalKeluarBulan", formatRupiah(sumKeluar));
+      setElementText("subTotalLainnyaBulan", formatRupiah(Math.abs(sumLainnya)));
 
       renderSplitTableBody("tabelKasBulanBody", kasList, "kas", `Belum ada pemasukan uang kas pada ${periode.label}.`);
       renderSplitTableBody("tabelMasukLainBulanBody", masukLainList, "masuk_lain", `Belum ada pemasukan lainnya pada ${periode.label}.`);
@@ -1754,84 +1714,49 @@
       autoFillSisaTagihan();
     }
 
-    function renderRiwayatKasBulan(selectedMonth) {
-      const tbody = document.getElementById("tabelRiwayatKasBody");
-      if (!tbody) return;
-
-      const q = (document.getElementById("searchRiwayatKas")?.value || "").toLowerCase().trim();
-      const kasRows = (appState.transaksi || [])
-        .filter(t => {
-          const isKas = (Number(t.masuk) || 0) > 0 && t.kategori === "Iuran Kas Wajib";
-          if (!isKas) return false;
-          const matchMonth = !selectedMonth ||
-            t.bulanTagihan === selectedMonth ||
-            (t.tanggal && t.tanggal.startsWith(selectedMonth));
-          if (!matchMonth) return false;
-          if (q) {
-            const hay = `${t.tanggal} ${t.namaAnggota} ${t.keterangan} ${t.metode} ${t.platform}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")));
-
-      if (kasRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-7 text-center text-slate-400">Belum ada catatan pembayaran kas pada bulan ${escapeHtml(formatNamaBulan(selectedMonth))}.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = kasRows.map(t => `
-        <tr class="hover:bg-teal-50/30 transition">
-          <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(t.namaAnggota && t.namaAnggota !== "-" ? t.namaAnggota : t.keterangan)}</td>
-          <td class="py-3 px-4">
-            <div class="text-xs sm:text-sm text-slate-700">${escapeHtml(t.keterangan || "-")}</div>
-            <div class="text-[11px] text-slate-400">${escapeHtml(t.metode || "Cash")} • ${escapeHtml(t.platform || "Tunai Langsung")}</div>
-          </td>
-          <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold text-emerald-700">${formatRupiah(t.masuk)}</td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="openEditTrxModal('${escapeHtml(t.id)}')" title="Edit pembayaran kas" class="p-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 transition">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button onclick="deleteTransaksi('${escapeHtml(t.id)}')" title="Hapus pembayaran kas" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderSplitTableBody(tbodyId, items, mode, emptyText) {
+    function renderSplitTableBody(tbodyId, rows, type, emptyMessage) {
       const tbody = document.getElementById(tbodyId);
       if (!tbody) return;
 
-      if (!Array.isArray(items) || items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-slate-400">${escapeHtml(emptyText)}</td></tr>`;
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 px-3 text-center text-xs text-slate-400">${escapeHtml(emptyMessage)}</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = items.map(t => {
+      tbody.innerHTML = rows.map(t => {
         const m = Number(t.masuk) || 0;
         const k = Number(t.keluar) || 0;
-        let nominalText = formatRupiah(m > 0 ? m : k);
-        let nominalClass = m > 0 ? "text-emerald-700" : "text-rose-700";
+        let amountText = formatRupiah(m > 0 ? m : k);
+        let amountClass = "text-slate-800";
 
-        if (mode === "lainnya") {
-          const net = m - k;
-          nominalText = `${net >= 0 ? "+" : "-"}${formatRupiah(Math.abs(net))}`;
-          nominalClass = net >= 0 ? "text-emerald-700" : "text-rose-700";
+        if (type === "kas" || type === "masuk_lain") {
+          amountText = formatRupiah(m);
+          amountClass = "text-emerald-700";
+        } else if (type === "keluar") {
+          amountText = formatRupiah(k);
+          amountClass = "text-rose-700";
+        } else {
+          amountClass = m >= k ? "text-emerald-700" : "text-rose-700";
         }
 
         return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-2.5 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
             <td class="py-2.5 px-3">
-              <div class="text-xs font-semibold text-slate-800">${escapeHtml(t.keterangan || "-")}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(t.kategori || "")}${t.metode ? ` • ${escapeHtml(t.metode)}` : ""}${t.platform ? ` (${escapeHtml(t.platform)})` : ""}</div>
+              <div class="font-semibold text-slate-800">${escapeHtml(t.keterangan || "-")}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(t.kategori || "-")} • ${escapeHtml(t.metode || "Cash")} (${escapeHtml(t.platform || "Tunai Langsung")})</div>
             </td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap text-xs font-extrabold ${nominalClass}">${nominalText}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap font-extrabold ${amountClass}">${amountText}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openEditTrxModal('${escapeHtml(t.id)}')" title="Edit transaksi" class="p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button onclick="deleteTransaksi('${escapeHtml(t.id)}')" title="Hapus transaksi" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
@@ -1848,12 +1773,15 @@
         .filter(t => {
           const m = Number(t.masuk) || 0;
           const k = Number(t.keluar) || 0;
-          if (jenisFilter === "KAS" && !(m > 0 && t.kategori === "Iuran Kas Wajib")) return false;
-          if (jenisFilter === "MASUK_LAIN" && !(m > 0 && t.kategori !== "Iuran Kas Wajib")) return false;
+          const katLower = String(t.kategori || "").toLowerCase();
+          const isKas = m > 0 && (t.kategori === "Iuran Kas Wajib" || katLower.includes("iuran kas") || katLower.includes("uang kas"));
+
+          if (jenisFilter === "KAS" && !isKas) return false;
+          if (jenisFilter === "MASUK_LAIN" && !(m > 0 && !isKas)) return false;
           if (jenisFilter === "KELUAR" && !(k > 0)) return false;
 
           if (searchQ) {
-            const hay = `${t.tanggal} ${t.kategori} ${t.keterangan} ${t.namaAnggota} ${t.metode} ${t.platform}`.toLowerCase();
+            const hay = `${t.tanggal} ${t.kategori} ${t.namaAnggota} ${t.keterangan} ${t.metode} ${t.platform}`.toLowerCase();
             if (!hay.includes(searchQ)) return false;
           }
           return true;
@@ -1893,6 +1821,62 @@
           </tr>
         `;
       }).join("");
+    }
+
+    function renderRiwayatKasBulan(selectedMonth) {
+      const tbody = document.getElementById("tabelRiwayatKasBody");
+      const lbl = document.getElementById("lblBulanRiwayatKas");
+      if (lbl) lbl.textContent = formatNamaBulan(selectedMonth);
+      if (!tbody) return;
+
+      const searchQ = (document.getElementById("searchRiwayatKas")?.value || "").toLowerCase().trim();
+      const kasRows = (appState.transaksi || [])
+        .filter(t => {
+          const masuk = Number(t.masuk) || 0;
+          if (masuk <= 0) return false;
+          const katLower = String(t.kategori || "").toLowerCase();
+          const isKas = t.kategori === "Iuran Kas Wajib" || katLower.includes("iuran kas") || katLower.includes("uang kas");
+          if (!isKas) return false;
+
+          const matchMonth = !selectedMonth ||
+            t.bulanTagihan === selectedMonth ||
+            (t.tanggal && t.tanggal.startsWith(selectedMonth));
+          if (!matchMonth) return false;
+
+          if (searchQ) {
+            const hay = `${t.tanggal} ${t.namaAnggota} ${t.keterangan} ${t.metode} ${t.platform}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")));
+
+      if (kasRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-xs text-slate-400">Belum ada pembayaran kas tercatat pada ${escapeHtml(formatNamaBulan(selectedMonth))}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = kasRows.map(t => `
+        <tr class="hover:bg-teal-50/30 transition">
+          <td class="py-2.5 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHtml(t.tanggal || "-")}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(t.namaAnggota && t.namaAnggota !== "-" ? t.namaAnggota : t.keterangan)}</td>
+          <td class="py-2.5 px-4">
+            <div class="text-xs text-slate-700">${escapeHtml(t.keterangan || "-")}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(t.metode || "Cash")} • ${escapeHtml(t.platform || "Tunai Langsung")}</div>
+          </td>
+          <td class="py-2.5 px-4 text-right whitespace-nowrap font-extrabold text-emerald-700">${formatRupiah(t.masuk)}</td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openEditTrxModal('${escapeHtml(t.id)}')" title="Edit pembayaran kas" class="p-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 transition">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button onclick="deleteTransaksi('${escapeHtml(t.id)}')" title="Hapus pembayaran kas" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
     }
 
     // --- Pengecekan Kas Bulanan & Tabel Kas Tersendiri Setiap Bulan ---
@@ -2239,6 +2223,36 @@
       return document.getElementById("filterBulan")?.value || "";
     }
 
+    // Menghasilkan daftar bulan berurutan mulai dari startYm sebanyak count bulan
+    function getConsecutiveMonths(startYm, count) {
+      const months = [];
+      const total = Math.max(1, parseInt(count, 10) || 1);
+      if (!startYm || !/^\d{4}-\d{2}$/.test(startYm)) return months;
+      const [yStr, mStr] = startYm.split("-");
+      let year = parseInt(yStr, 10);
+      let monthIdx = parseInt(mStr, 10) - 1;
+
+      for (let i = 0; i < total; i++) {
+        const yOut = year + Math.floor((monthIdx + i) / 12);
+        const mOut = ((monthIdx + i) % 12) + 1;
+        months.push(`${yOut}-${String(mOut).padStart(2, "0")}`);
+      }
+      return months;
+    }
+
+    function getMultiMonthTagihanInfo(namaAnggota, startYm, jumlahBulan, tarifWajib) {
+      const months = getConsecutiveMonths(startYm, jumlahBulan);
+      let totalSisa = 0;
+      let totalTerbayar = 0;
+      const perMonth = months.map(ym => {
+        const { terbayar, sisa } = getSisaTagihanAnggota(namaAnggota, ym, tarifWajib);
+        totalSisa += sisa;
+        totalTerbayar += terbayar;
+        return { ym, terbayar, sisa };
+      });
+      return { months, perMonth, totalSisa, totalTerbayar };
+    }
+
     function handleQuickKasDateChange() {
       const tgl = document.getElementById("quickKasTanggal")?.value || "";
       const blnInput = document.getElementById("quickKasBulanTagihan");
@@ -2252,6 +2266,7 @@
       const sel = document.getElementById("quickKasAnggota");
       const nomEl = document.getElementById("quickKasNominal");
       const badgeEl = document.getElementById("infoSisaTagihanDipilih");
+      const jmlBulan = Math.max(1, parseInt(document.getElementById("quickKasJumlahBulan")?.value, 10) || 1);
       if (!sel || !nomEl) return;
 
       const selectedMonth = getSelectedKasMonth();
@@ -2263,11 +2278,13 @@
         return;
       }
 
-      const { terbayar, sisa } = getSisaTagihanAnggota(agt.nama, selectedMonth, tarifWajib);
+      const { totalTerbayar, totalSisa, months } = getMultiMonthTagihanInfo(agt.nama, selectedMonth, jmlBulan, tarifWajib);
       if (badgeEl) {
-        badgeEl.textContent = `Terbayar: ${formatRupiah(terbayar)} • Sisa: ${formatRupiah(sisa)}`;
+        badgeEl.textContent = jmlBulan > 1
+          ? `${jmlBulan} Bulan (${formatNamaBulan(months[0])} s/d ${formatNamaBulan(months[months.length - 1])}) • Sisa: ${formatRupiah(totalSisa)}`
+          : `Terbayar: ${formatRupiah(totalTerbayar)} • Sisa: ${formatRupiah(totalSisa)}`;
       }
-      nomEl.value = sisa > 0 ? sisa : tarifWajib;
+      nomEl.value = totalSisa > 0 ? totalSisa : (tarifWajib * jmlBulan);
       updatePreviewKurangBayar();
     }
 
@@ -2277,6 +2294,7 @@
       const sel = document.getElementById("quickKasAnggota");
       const nom = Number(document.getElementById("quickKasNominal")?.value) || 0;
       const selectedMonth = getSelectedKasMonth();
+      const jmlBulan = Math.max(1, parseInt(document.getElementById("quickKasJumlahBulan")?.value, 10) || 1);
       const tarifWajib = Number(appState.config.nominalTagihan) || 0;
       const agt = appState.anggota.find(a => String(a.id) === String(sel?.value));
 
@@ -2284,14 +2302,18 @@
         previewEl.textContent = "";
         return;
       }
-      const { sisa } = getSisaTagihanAnggota(agt.nama, selectedMonth, tarifWajib);
-      if (sisa <= 0) {
-        previewEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Tagihan bulan ini sudah lunas.</span> Input nominal bila ingin mencatat pembayaran tambahan.`;
-      } else if (nom < sisa) {
-        const kurangSetelahnya = sisa - nom;
-        previewEl.innerHTML = `<span class="text-amber-700 font-bold">⚠ Kurang Bayar / Cicilan:</span> Setelah bayar ${formatRupiah(nom)}, masih ada sisa kekurangan <strong>${formatRupiah(kurangSetelahnya)}</strong>.`;
+      const { totalSisa, months } = getMultiMonthTagihanInfo(agt.nama, selectedMonth, jmlBulan, tarifWajib);
+      const rentangLabel = jmlBulan > 1
+        ? `${formatNamaBulan(months[0])} s/d ${formatNamaBulan(months[months.length - 1])} (${jmlBulan} bulan)`
+        : formatNamaBulan(selectedMonth);
+
+      if (totalSisa <= 0) {
+        previewEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Tagihan ${escapeHtml(rentangLabel)} sudah lunas.</span> Input nominal bila ingin mencatat pembayaran tambahan.`;
+      } else if (nom < totalSisa) {
+        const kurangSetelahnya = totalSisa - nom;
+        previewEl.innerHTML = `<span class="text-amber-700 font-bold">⚠ Kurang Bayar / Cicilan (${escapeHtml(rentangLabel)}):</span> Setelah bayar ${formatRupiah(nom)}, masih ada sisa kekurangan <strong>${formatRupiah(kurangSetelahnya)}</strong>.`;
       } else {
-        previewEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Lunas:</span> Pembayaran ${formatRupiah(nom)} melunasi sisa tagihan ${formatRupiah(sisa)}.`;
+        previewEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Lunas (${escapeHtml(rentangLabel)}):</span> Pembayaran ${formatRupiah(nom)} melunasi sisa tagihan ${formatRupiah(totalSisa)}.`;
       }
     }
 
@@ -2306,6 +2328,7 @@
 
       const tanggal = document.getElementById("quickKasTanggal").value;
       const bulanTagihan = getSelectedKasMonth(tanggal);
+      const jmlBulan = Math.max(1, parseInt(document.getElementById("quickKasJumlahBulan")?.value, 10) || 1);
       const metode = document.getElementById("quickKasMetode").value;
       const platform = document.getElementById("quickKasPlatform").value.trim() || "Tunai Langsung";
       const nominal = Number(document.getElementById("quickKasNominal").value) || 0;
@@ -2316,26 +2339,94 @@
         return;
       }
 
-      const { sisa } = getSisaTagihanAnggota(agt.nama, bulanTagihan, tarifWajib);
-      const statusLabel = sisa > 0 && nominal < sisa
-        ? `Cicilan / Kurang Bayar (Sisa ${formatRupiah(sisa - nominal)})`
-        : "Lunas Kas";
+      const { perMonth, totalSisa } = getMultiMonthTagihanInfo(agt.nama, bulanTagihan, jmlBulan, tarifWajib);
 
-      const payloadData = {
-        tanggal,
-        bulanTagihan,
-        jenis: "Masuk",
-        kategori: "Iuran Kas Wajib",
-        namaAnggota: agt.nama,
-        keterangan: `Kas ${formatNamaBulan(bulanTagihan)} - ${agt.nama} [${statusLabel} • ${metode} - ${platform}]`,
-        nominal,
-        metode,
-        platform
-      };
+      // Distribusikan nominal pembayaran secara berurutan ke setiap bulan terpilih
+      let sisaDana = nominal;
+      const recordsToSave = [];
 
-      await saveTransaksiRecord(payloadData, "Pembayaran kas berhasil dicatat!");
+      perMonth.forEach((item, idx) => {
+        const isLast = idx === perMonth.length - 1;
+        let alokasi = 0;
+
+        if (sisaDana <= 0) {
+          alokasi = 0;
+        } else if (isLast) {
+          alokasi = sisaDana;
+        } else if (item.sisa > 0) {
+          alokasi = Math.min(sisaDana, item.sisa);
+        } else if (tarifWajib > 0) {
+          alokasi = Math.min(sisaDana, tarifWajib);
+        }
+
+        sisaDana = Math.max(0, sisaDana - alokasi);
+
+        if (alokasi > 0) {
+          const sisaBulanIni = Math.max(0, item.sisa - alokasi);
+          const statusLabel = (tarifWajib > 0 && sisaBulanIni > 0)
+            ? `Cicilan / Kurang Bayar (Sisa ${formatRupiah(sisaBulanIni)})`
+            : "Lunas Kas";
+
+          recordsToSave.push({
+            tanggal,
+            bulanTagihan: item.ym,
+            jenis: "Masuk",
+            kategori: "Iuran Kas Wajib",
+            namaAnggota: agt.nama,
+            keterangan: `Kas ${formatNamaBulan(item.ym)} - ${agt.nama} [${statusLabel} • ${metode} - ${platform}]`,
+            nominal: alokasi,
+            metode,
+            platform
+          });
+        }
+      });
+
+      if (recordsToSave.length === 0) {
+        showToast("Tidak ada alokasi pembayaran yang dapat dicatat.", "warning");
+        return;
+      }
+
+      if (recordsToSave.length === 1) {
+        await saveTransaksiRecord(recordsToSave[0], "Pembayaran kas berhasil dicatat!");
+      } else {
+        for (let i = 0; i < recordsToSave.length; i++) {
+          const rec = recordsToSave[i];
+          const tempId = "TRX-" + Date.now() + "-" + i;
+          appState.transaksi.unshift({
+            id: tempId,
+            tanggal: rec.tanggal,
+            bulanTagihan: rec.bulanTagihan,
+            jenis: rec.jenis,
+            kategori: rec.kategori,
+            namaAnggota: rec.namaAnggota,
+            keterangan: rec.keterangan,
+            masuk: Number(rec.nominal) || 0,
+            keluar: 0,
+            metode: rec.metode,
+            platform: rec.platform
+          });
+        }
+        renderAllViews();
+        showToast(`Mencatat ${recordsToSave.length} bulan kas sekaligus ke Google Sheets...`, "info");
+
+        let allOk = true;
+        for (const rec of recordsToSave) {
+          const res = await postToCloud({ action: "addTransaksi", data: rec });
+          if (res.status !== "success") allOk = false;
+        }
+
+        if (allOk) {
+          showToast(`Pembayaran ${recordsToSave.length} bulan kas sekaligus berhasil tersimpan!`, "success");
+          setTimeout(() => fetchAllData(false), 900);
+        } else {
+          showToast("Sebagian data mungkin belum tersinkron, klik Sync untuk memeriksa.", "warning");
+        }
+      }
+
       const cariEl = document.getElementById("quickKasCari");
       if (cariEl) cariEl.value = "";
+      const jmlEl = document.getElementById("quickKasJumlahBulan");
+      if (jmlEl) jmlEl.value = "1";
     }
 
     function quickBayarKas(namaAnggota, nominalSisa) {
