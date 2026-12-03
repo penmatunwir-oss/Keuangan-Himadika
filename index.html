@@ -446,38 +446,29 @@
         </button>
       </div>
 
-      <!-- PANEL INPUT PEMBAYARAN KAS RINGKAS & TAMBAH ANGGOTA -->
-      <div id="adminKasControls" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <!-- Form Bayar Kas Cepat (2 Kolom di Desktop) -->
-        <div class="lg:col-span-2 bg-teal-50/60 p-5 rounded-2xl shadow-sm border border-teal-200">
-          <h3 class="text-sm font-extrabold text-teal-950 mb-1 flex items-center gap-2">
-            <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas Cepat (Otomatis Tercatat)
-          </h3>
-          <p class="text-xs text-teal-800/80 mb-3">Pilih anggota dan nominal (otomatis terisi sisa tagihan bulan terpilih), lalu klik Simpan.</p>
-          <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-teal-900 mb-1">Pilih Anggota</label>
-              <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-                <option value="">-- Pilih Nama --</option>
       <!-- PANEL INPUT PEMBAYARAN KAS RINGKAS (KHUSUS PEMBAYARAN) -->
       <div id="adminKasControls" class="bg-teal-50/70 p-5 rounded-2xl shadow-sm border border-teal-200">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-extrabold text-teal-950 flex items-center gap-2">
-              <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas Cepat
+              <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas (Tanggal Bisa Diatur Manual)
             </h3>
-            <p class="text-xs text-teal-800/80">Pilih nama anggota dan nominal (otomatis terisi sisa tagihan bulan terpilih), lalu klik Simpan.</p>
+            <p class="text-xs text-teal-800/80">Pilih nama anggota, atur tanggal pembayaran jika berbeda dari hari ini, dan cek nominalnya.</p>
           </div>
           <button onclick="switchTab('anggota')" class="text-xs font-bold text-teal-800 hover:text-teal-950 underline self-start sm:self-center">
             + Kelola / Tambah Anggota Baru
           </button>
         </div>
-        <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-[11px] font-bold text-teal-900 mb-1">Pilih Anggota</label>
             <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
               <option value="">-- Pilih Nama --</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-teal-900 mb-1">Tanggal Pembayaran</label>
+            <input type="date" id="quickKasTanggal" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-teal-900 mb-1">Nominal Bayar (Rp)</label>
@@ -805,6 +796,54 @@
     </div>
   </div>
 
+  <!-- Modal Edit Manual Tanggal & Transaksi (Kas / Pemasukan / Pengeluaran) -->
+  <div id="editTrxModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-theme"></i> Edit Tanggal & Catatan Transaksi
+        </h3>
+        <button onclick="closeEditTrxModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditTransaksi(event)" class="space-y-3">
+        <input type="hidden" id="editTrxId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi</label>
+            <input type="date" id="editTrxTanggal" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Dana</label>
+            <select id="editTrxJenis" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Masuk">Dana Masuk</option>
+              <option value="Keluar">Dana Keluar</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+            <input type="text" id="editTrxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="editTrxNominal" min="1" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan</label>
+          <input type="text" id="editTrxKeterangan" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeEditTrxModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" id="btnSaveEditTrx" class="flex-1 py-2.5 rounded-xl bg-theme text-white text-sm font-bold hover:opacity-95">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer id="uiFooterText" class="max-w-6xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-400">
     Sistem Kas Digital Khusus Pengurus &bull; Tersinkronisasi Otomatis via Cloud
@@ -851,6 +890,8 @@
 
       document.getElementById("filterBulan").value = `${yyyy}-${mm}`;
       document.getElementById("trxTanggal").value = `${yyyy}-${mm}-${dd}`;
+      const qKasTgl = document.getElementById("quickKasTanggal");
+      if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
       setTimeout(() => document.getElementById("gatePinInput").focus(), 150);
 
       // Tarik data terbaru dari Google Sheets (Cloud-First)
@@ -1227,7 +1268,10 @@
           <td class="py-3 px-3 text-xs sm:text-sm text-slate-800 font-medium">${escapeHtml(t.keterangan)}</td>
           <td class="py-3 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">${t.masuk > 0 ? formatRupiah(t.masuk) : "-"}</td>
           <td class="py-3 px-3 text-right font-bold text-rose-600 whitespace-nowrap">${t.keluar > 0 ? formatRupiah(t.keluar) : "-"}</td>
-          <td class="py-3 px-3 text-center">
+          <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
+            <button onclick="openEditTrxModal('${t.id}')" class="text-teal-600 hover:text-teal-800 p-1.5 rounded-lg hover:bg-teal-50" title="Edit Tanggal / Nominal">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
             <button onclick="deleteTransaksi('${t.id}')" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50" title="Hapus Transaksi">
               <i class="fa-solid fa-trash-can"></i>
             </button>
@@ -1370,21 +1414,23 @@
     async function submitBayarKasCepat(e) {
       e.preventDefault();
       const nama = document.getElementById("quickKasAnggota").value;
+      const tanggal = document.getElementById("quickKasTanggal").value;
       const nominal = Number(document.getElementById("quickKasNominal").value) || 0;
-      if (!nama || nominal <= 0) {
-        showToast("Pilih nama anggota dan isi nominal pembayaran yang valid!", "warning");
+      if (!nama || !tanggal || nominal <= 0) {
+        showToast("Pilih nama anggota, tanggal bayar, dan nominal yang valid!", "warning");
         return;
       }
-      await quickBayarKas(nama, nominal);
+      await quickBayarKas(nama, nominal, tanggal);
     }
 
-    async function quickBayarKas(namaAnggota, nominal) {
+    async function quickBayarKas(namaAnggota, nominal, customDate = null) {
       const selectedMonth = document.getElementById("filterBulan").value;
-      const todayStr = new Date().toISOString().split("T")[0];
+      const inputKasDate = document.getElementById("quickKasTanggal") ? document.getElementById("quickKasTanggal").value : "";
+      const tanggalBayar = customDate || inputKasDate || new Date().toISOString().split("T")[0];
       const namaBulan = formatNamaBulan(selectedMonth);
 
       const newTrx = {
-        tanggal: todayStr,
+        tanggal: tanggalBayar,
         bulanTagihan: selectedMonth,
         jenis: "Masuk",
         kategori: "Iuran Kas Wajib",
@@ -1483,6 +1529,79 @@
         showToast("Transaksi berhasil dihapus!", "success");
       } else {
         showToast("Gagal menghapus transaksi.", "error");
+      }
+    }
+
+    function openEditTrxModal(id) {
+      const trx = appState.transaksi.find(t => String(t.id) === String(id));
+      if (!trx) return;
+
+      document.getElementById("editTrxId").value = trx.id;
+      document.getElementById("editTrxTanggal").value = trx.tanggal;
+      document.getElementById("editTrxJenis").value = trx.jenis;
+      document.getElementById("editTrxKategori").value = trx.kategori;
+      document.getElementById("editTrxNominal").value = trx.jenis === "Masuk" ? trx.masuk : trx.keluar;
+      document.getElementById("editTrxKeterangan").value = trx.keterangan;
+
+      document.getElementById("editTrxModal").classList.remove("hidden");
+    }
+
+    function closeEditTrxModal() {
+      document.getElementById("editTrxModal").classList.add("hidden");
+    }
+
+    async function submitEditTransaksi(e) {
+      e.preventDefault();
+      const id = document.getElementById("editTrxId").value;
+      const tanggal = document.getElementById("editTrxTanggal").value;
+      const jenis = document.getElementById("editTrxJenis").value;
+      const kategori = document.getElementById("editTrxKategori").value.trim();
+      const nominal = Number(document.getElementById("editTrxNominal").value) || 0;
+      const keterangan = document.getElementById("editTrxKeterangan").value.trim();
+
+      const existing = appState.transaksi.find(t => String(t.id) === String(id));
+      const bulanTagihan = existing && existing.kategori === "Iuran Kas Wajib"
+        ? (existing.bulanTagihan || tanggal.substring(0, 7))
+        : tanggal.substring(0, 7);
+
+      const updatedData = {
+        id,
+        tanggal,
+        bulanTagihan,
+        jenis,
+        kategori,
+        namaAnggota: existing ? existing.namaAnggota : "-",
+        nominal,
+        keterangan
+      };
+
+      if (getActiveGasUrl().includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
+        const idx = appState.transaksi.findIndex(t => String(t.id) === String(id));
+        if (idx !== -1) {
+          appState.transaksi[idx] = {
+            ...appState.transaksi[idx],
+            ...updatedData,
+            masuk: jenis === "Masuk" ? nominal : 0,
+            keluar: jenis === "Keluar" ? nominal : 0
+          };
+        }
+        closeEditTrxModal();
+        renderAllViews();
+        showToast("Perubahan tanggal & catatan disimpan (Mode Demo)!", "success");
+        return;
+      }
+
+      const btn = document.getElementById("btnSaveEditTrx");
+      btn.disabled = true;
+      const res = await postToCloud({ action: "editTransaksi", data: updatedData });
+      btn.disabled = false;
+
+      if (res && res.status === "success") {
+        closeEditTrxModal();
+        await fetchAllData(false);
+        showToast("Tanggal & catatan transaksi berhasil diperbarui!", "success");
+      } else {
+        showToast("Gagal memperbarui transaksi. Pastikan Code.gs sudah diperbarui.", "error");
       }
     }
 
