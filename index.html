@@ -491,7 +491,12 @@
 
             <div>
               <label for="quickKasTanggal" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Bayar</label>
-              <input type="date" id="quickKasTanggal" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <input type="date" id="quickKasTanggal" onchange="handleQuickKasDateChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+            </div>
+
+            <div>
+              <label for="quickKasBulanTagihan" class="block text-xs font-bold text-slate-600 mb-1">Bulan Kas</label>
+              <input type="month" id="quickKasBulanTagihan" onchange="autoFillSisaTagihan()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
             </div>
 
             <div>
@@ -1146,6 +1151,8 @@
       document.getElementById("trxTanggal").value = `${yyyy}-${mm}-${dd}`;
       const qKasTgl = document.getElementById("quickKasTanggal");
       if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
+      const qKasBln = document.getElementById("quickKasBulanTagihan");
+      if (qKasBln) qKasBln.value = `${yyyy}-${mm}`;
 
       applyThemeAndConfig();
       syncKategoriOptions(true);
@@ -1443,10 +1450,14 @@
       }
     }
 
+    // Fallback when a custom logo image fails to load so the default icon displays cleanly
     function handleLogoImgError(target) {
       const imgEl = document.getElementById(`${target}LogoImg`);
       const iconEl = document.getElementById(`${target}LogoIcon`);
-      if (imgEl) imgEl.classList.add("hidden");
+      if (imgEl) {
+        imgEl.classList.add("hidden");
+        imgEl.removeAttribute("src");
+      }
       if (iconEl) {
         iconEl.className = `fa-solid ${appState.config.logoIcon || "fa-wallet"}`;
         iconEl.classList.remove("hidden");
@@ -2191,17 +2202,50 @@
       }
     }
 
-    function getSisaTagihanAnggota(anggotaNama, selectedMonth, tarifWajib) {
-      const terbayar = appState.transaksi
-        .filter(t =>
-          t.kategori === "Iuran Kas Wajib" &&
-          (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))) &&
-          String(t.namaAnggota || "").toLowerCase() === String(anggotaNama || "").toLowerCase()
-        )
-        .reduce((sum, t) => sum + (Number(t.masuk) || 0), 0);
+    // Calculate how much kas a member has paid and how much remains for a given month
+    function getSisaTagihanAnggota(namaAnggota, monthStr, tarifWajib) {
+      const targetName = String(namaAnggota || "").trim().toLowerCase();
+      let terbayar = 0;
 
-      const sisa = Math.max(0, tarifWajib - terbayar);
+      (appState.transaksi || []).forEach(t => {
+        const masuk = Number(t.masuk) || 0;
+        if (masuk <= 0) return;
+        const katLower = String(t.kategori || "").toLowerCase();
+        const isKas = t.kategori === "Iuran Kas Wajib" || katLower.includes("iuran kas") || katLower.includes("uang kas");
+        if (!isKas) return;
+
+        const matchMonth = !monthStr ||
+          t.bulanTagihan === monthStr ||
+          (t.tanggal && t.tanggal.startsWith(monthStr));
+        if (!matchMonth) return;
+
+        const rowName = String(t.namaAnggota || "").trim().toLowerCase();
+        const ketLower = String(t.keterangan || "").toLowerCase();
+        if ((rowName && rowName === targetName) || (targetName && ketLower.includes(`- ${targetName}`))) {
+          terbayar += masuk;
+        }
+      });
+
+      const wajib = Math.max(0, Number(tarifWajib) || 0);
+      const sisa = Math.max(0, wajib - terbayar);
       return { terbayar, sisa };
+    }
+
+    function getSelectedKasMonth(fallbackTanggal = "") {
+      const qKasBln = document.getElementById("quickKasBulanTagihan")?.value;
+      if (qKasBln && /^\d{4}-\d{2}$/.test(qKasBln)) return qKasBln;
+      const qKasTgl = fallbackTanggal || document.getElementById("quickKasTanggal")?.value || "";
+      if (qKasTgl && /^\d{4}-\d{2}/.test(qKasTgl)) return qKasTgl.substring(0, 7);
+      return document.getElementById("filterBulan")?.value || "";
+    }
+
+    function handleQuickKasDateChange() {
+      const tgl = document.getElementById("quickKasTanggal")?.value || "";
+      const blnInput = document.getElementById("quickKasBulanTagihan");
+      if (tgl && /^\d{4}-\d{2}/.test(tgl) && blnInput) {
+        blnInput.value = tgl.substring(0, 7);
+      }
+      autoFillSisaTagihan();
     }
 
     function autoFillSisaTagihan() {
@@ -2210,7 +2254,7 @@
       const badgeEl = document.getElementById("infoSisaTagihanDipilih");
       if (!sel || !nomEl) return;
 
-      const selectedMonth = document.getElementById("filterBulan")?.value || "";
+      const selectedMonth = getSelectedKasMonth();
       const tarifWajib = Number(appState.config.nominalTagihan) || 0;
       const agt = appState.anggota.find(a => String(a.id) === String(sel.value));
 
@@ -2232,7 +2276,7 @@
       if (!previewEl) return;
       const sel = document.getElementById("quickKasAnggota");
       const nom = Number(document.getElementById("quickKasNominal")?.value) || 0;
-      const selectedMonth = document.getElementById("filterBulan")?.value || "";
+      const selectedMonth = getSelectedKasMonth();
       const tarifWajib = Number(appState.config.nominalTagihan) || 0;
       const agt = appState.anggota.find(a => String(a.id) === String(sel?.value));
 
@@ -2261,7 +2305,7 @@
       }
 
       const tanggal = document.getElementById("quickKasTanggal").value;
-      const bulanTagihan = document.getElementById("filterBulan").value || (tanggal ? tanggal.substring(0, 7) : "");
+      const bulanTagihan = getSelectedKasMonth(tanggal);
       const metode = document.getElementById("quickKasMetode").value;
       const platform = document.getElementById("quickKasPlatform").value.trim() || "Tunai Langsung";
       const nominal = Number(document.getElementById("quickKasNominal").value) || 0;
@@ -2296,11 +2340,15 @@
 
     function quickBayarKas(namaAnggota, nominalSisa) {
       switchTab("tagihan");
+      const targetMonth = document.getElementById("cekBulanPicker")?.value || document.getElementById("filterBulan")?.value || "";
+      const qKasBln = document.getElementById("quickKasBulanTagihan");
+      if (qKasBln && targetMonth) qKasBln.value = targetMonth;
       const sel = document.getElementById("quickKasAnggota");
       const agt = appState.anggota.find(a => a.nama === namaAnggota);
       if (agt && sel) sel.value = agt.id;
       const nomEl = document.getElementById("quickKasNominal");
       if (nomEl) nomEl.value = nominalSisa;
+      autoFillSisaTagihan();
       updatePreviewKurangBayar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
