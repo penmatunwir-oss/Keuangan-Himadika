@@ -453,17 +453,40 @@
             <h3 class="text-sm font-extrabold text-teal-950 flex items-center gap-2">
               <i class="fa-solid fa-bolt text-teal-600"></i> Input Pembayaran Kas (Tanggal Bisa Diatur Manual)
             </h3>
-            <p class="text-xs text-teal-800/80">Pilih nama anggota, atur tanggal pembayaran jika berbeda dari hari ini, dan cek nominalnya.</p>
+            <p class="text-xs text-teal-800/80">Pilih nama anggota, metode Cash/TF & platformnya, atur tanggal pembayaran jika berbeda dari hari ini, dan cek nominalnya.</p>
           </div>
           <button onclick="switchTab('anggota')" class="text-xs font-bold text-teal-800 hover:text-teal-950 underline self-start sm:self-center">
             + Kelola / Tambah Anggota Baru
           </button>
         </div>
-        <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <form onsubmit="submitBayarKasCepat(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
             <label class="block text-[11px] font-bold text-teal-900 mb-1">Pilih Anggota</label>
             <select id="quickKasAnggota" onchange="autoFillSisaTagihan()" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
               <option value="">-- Pilih Nama --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-teal-900 mb-1">Metode Bayar</label>
+            <select id="quickKasMetode" onchange="handleMetodeChange('quick')" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Cash">Cash (Tunai)</option>
+              <option value="Transfer">Transfer (TF)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-teal-900 mb-1">Platform / Bank / E-Wallet</label>
+            <select id="quickKasPlatform" required class="w-full border border-teal-300 bg-white rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Tunai Langsung">Tunai Langsung</option>
+              <option value="BCA">BCA</option>
+              <option value="BRI">BRI</option>
+              <option value="Mandiri">Mandiri</option>
+              <option value="BNI">BNI</option>
+              <option value="SeaBank">SeaBank</option>
+              <option value="DANA">DANA</option>
+              <option value="GoPay">GoPay</option>
+              <option value="OVO">OVO</option>
+              <option value="ShopeePay">ShopeePay</option>
+              <option value="Lainnya">Lainnya</option>
             </select>
           </div>
           <div>
@@ -476,7 +499,7 @@
           </div>
           <div class="flex items-end">
             <button type="submit" id="btnQuickKas" class="w-full bg-theme text-white font-bold px-4 py-2.5 rounded-xl text-sm hover:opacity-95 shadow-sm transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-check-double"></i> Simpan Pembayaran Kas
+              <i class="fa-solid fa-check-double"></i> Simpan Kas
             </button>
           </div>
         </form>
@@ -502,69 +525,69 @@
 
         <div class="overflow-x-auto table-scroll">
           <table class="w-full text-left border-collapse min-w-[650px]">
-            <thead>
-              <tr class="bg-slate-50 border-y border-slate-200 text-xs font-bold text-slate-600 uppercase">
-                <th class="py-3 px-3">Nama Mahasiswa</th>
-                <th class="py-3 px-3">Semester & Status</th>
-                <th class="py-3 px-3">No. WhatsApp</th>
-                <th class="py-3 px-3">Status Pembayaran</th>
-                <th class="py-3 px-3 text-right">Aksi Cepat / Kirim WA</th>
-              </tr>
-            </thead>
-            <tbody id="tabelTagihanBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 4: DATA MAHASISWA (SEMESTER & STATUS KEANGGOTAAN)               -->
-    <!-- =================================================================== -->
-    <section id="view-anggota" class="hidden space-y-6">
-      <!-- Form Tambah Mahasiswa Baru -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
-        <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-          <i class="fa-solid fa-user-plus text-theme"></i> Tambah Data Mahasiswa
-        </h3>
-        <p class="text-xs text-slate-500 mb-4">Lengkapi nama mahasiswa, nomor WhatsApp, semester, serta status keanggotaannya.</p>
-
-        <form onsubmit="submitAnggota(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <form onsubmit="submitTransaksi(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Mahasiswa</label>
-            <input type="text" id="agtNama" placeholder="Contoh: Budi Santoso" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
-            <input type="tel" id="agtWa" placeholder="Contoh: 081234567890" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
-            <select id="agtSemester" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Semester 1">Semester 1</option>
-              <option value="Semester 2">Semester 2</option>
-              <option value="Semester 3">Semester 3</option>
-              <option value="Semester 4">Semester 4</option>
-              <option value="Semester 5">Semester 5</option>
-              <option value="Semester 6">Semester 6</option>
-              <option value="Semester 7">Semester 7</option>
-              <option value="Semester 8">Semester 8</option>
-              <option value="Semester Akhir">Semester Akhir</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi</label>
+            <select id="trxJenis" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Keluar">Dana Keluar (Pengeluaran)</option>
+              <option value="Masuk">Dana Masuk (Donasi / Lainnya)</option>
             </select>
           </div>
+
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Status Keanggotaan</label>
-            <select id="agtStatus" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
-              <option value="Anggota Aktif">Anggota Aktif</option>
-              <option value="Pengurus Inti">Pengurus Inti</option>
-              <option value="Anggota Baru">Anggota Baru</option>
-              <option value="Cuti / Non-Aktif">Cuti / Non-Aktif</option>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar (Cash / TF)</label>
+            <select id="trxMetode" onchange="handleMetodeChange('trx')" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Cash">Cash (Tunai)</option>
+              <option value="Transfer">Transfer (TF)</option>
             </select>
           </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Platform / Bank / E-Wallet</label>
+            <select id="trxPlatform" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Tunai Langsung">Tunai Langsung</option>
+              <option value="BCA">BCA</option>
+              <option value="BRI">BRI</option>
+              <option value="Mandiri">Mandiri</option>
+              <option value="BNI">BNI</option>
+              <option value="SeaBank">SeaBank</option>
+              <option value="DANA">DANA</option>
+              <option value="GoPay">GoPay</option>
+              <option value="OVO">OVO</option>
+              <option value="ShopeePay">ShopeePay</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="trxTanggal" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+            <select id="trxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Konsumsi Kegiatan">Konsumsi Kegiatan</option>
+              <option value="Perlengkapan & Operasional">Perlengkapan & Operasional</option>
+              <option value="Sosial & Santunan">Sosial & Santunan</option>
+              <option value="Sumbangan / Donasi">Sumbangan / Donasi</option>
+              <option value="Denda / Lainnya">Denda / Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="trxNominal" min="1" placeholder="Contoh: 50000" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Jelas</label>
+            <input type="text" id="trxKeterangan" placeholder="Contoh: Snack rapat bulanan" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+
           <div class="flex items-end">
-            <button type="submit" class="w-full bg-theme hover:opacity-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-user-check"></i> Simpan Mahasiswa
+            <button type="submit" id="btnSimpanTrx" class="w-full bg-theme text-white font-bold px-4 py-2 rounded-xl text-sm hover:opacity-95 shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Sheets
             </button>
           </div>
         </form>
@@ -824,6 +847,19 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar</label>
+            <select id="editTrxMetode" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="Cash">Cash (Tunai)</option>
+              <option value="Transfer">Transfer (TF)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Platform / Bank / E-Wallet</label>
+            <input type="text" id="editTrxPlatform" placeholder="Contoh: BCA / DANA / Tunai" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
             <input type="text" id="editTrxKategori" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
@@ -1077,9 +1113,9 @@
           { id: "AGT-03", nama: "Ahmad Fauzi", noWa: "6285611223344", semester: "Semester 1", status: "Anggota Baru" }
         ];
         appState.transaksi = [
-          { id: "TRX-1", tanggal: `${bulanIni}-02`, bulanTagihan: bulanIni, jenis: "Masuk", kategori: "Iuran Kas Wajib", namaAnggota: "Budi Santoso", keterangan: "Pembayaran kas bulan ini - Budi Santoso", masuk: 50000, keluar: 0 },
-          { id: "TRX-2", tanggal: `${bulanIni}-03`, bulanTagihan: bulanIni, jenis: "Masuk", kategori: "Sumbangan / Donasi", namaAnggota: "-", keterangan: "Donasi tambahan dari alumni", masuk: 150000, keluar: 0 },
-          { id: "TRX-3", tanggal: `${bulanIni}-05`, bulanTagihan: bulanIni, jenis: "Keluar", kategori: "Konsumsi Kegiatan", namaAnggota: "-", keterangan: "Pembelian air mineral & snack rapat", masuk: 0, keluar: 45000 }
+          { id: "TRX-1", tanggal: `${bulanIni}-02`, bulanTagihan: bulanIni, jenis: "Masuk", metode: "Transfer", platform: "BCA", kategori: "Iuran Kas Wajib", namaAnggota: "Budi Santoso", keterangan: "Pembayaran kas bulan ini - Budi Santoso", masuk: 50000, keluar: 0 },
+          { id: "TRX-2", tanggal: `${bulanIni}-03`, bulanTagihan: bulanIni, jenis: "Masuk", metode: "Transfer", platform: "DANA", kategori: "Sumbangan / Donasi", namaAnggota: "-", keterangan: "Donasi tambahan dari alumni", masuk: 150000, keluar: 0 },
+          { id: "TRX-3", tanggal: `${bulanIni}-05`, bulanTagihan: bulanIni, jenis: "Keluar", metode: "Cash", platform: "Tunai Langsung", kategori: "Konsumsi Kegiatan", namaAnggota: "-", keterangan: "Pembelian air mineral & snack rapat", masuk: 0, keluar: 45000 }
         ];
       }
     }
@@ -1353,11 +1389,20 @@
     }
 
     function renderRowTransaksi(t) {
+      const metodeLabel = t.metode || "Cash";
+      const platformLabel = t.platform ? ` • ${escapeHtml(t.platform)}` : "";
+      const metodeBadgeClass = metodeLabel.toLowerCase().includes("transfer") || metodeLabel.toLowerCase().includes("tf")
+        ? "bg-indigo-50 text-indigo-700 border border-indigo-200/70"
+        : "bg-amber-50 text-amber-800 border border-amber-200/70";
+
       return `
         <tr class="hover:bg-slate-50/80 transition">
           <td class="py-3 px-3 text-xs font-medium text-slate-600 whitespace-nowrap">${t.tanggal}</td>
           <td class="py-3 px-3">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(t.kategori)}</span>
+            <div class="flex flex-col gap-1 items-start">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(t.kategori)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${metodeBadgeClass}">${escapeHtml(metodeLabel)}${platformLabel}</span>
+            </div>
           </td>
           <td class="py-3 px-3 text-xs sm:text-sm text-slate-800 font-medium">${escapeHtml(t.keterangan)}</td>
           <td class="py-3 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">${t.masuk > 0 ? formatRupiah(t.masuk) : "-"}</td>
@@ -1479,58 +1524,80 @@
 
     function toggleGuideModal(show) {
       const modal = document.getElementById("guideModal");
-      if (show) modal.classList.remove("hidden");
-      else modal.classList.add("hidden");
+      if (!modal) return;
+      if (show) {
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
     }
 
-    // =========================================================================
-    // AKSI SIMPAN & HAPUS DATA (CLOUD SYNC + MODE DEMO FALLBACK)
-    // =========================================================================
     function autoFillSisaTagihan() {
-      const nama = document.getElementById("quickKasAnggota").value;
-      const selectedMonth = document.getElementById("filterBulan").value;
+      const selectEl = document.getElementById("quickKasAnggota");
+      const nominalEl = document.getElementById("quickKasNominal");
+      if (!selectEl || !nominalEl) return;
+
+      const nama = selectEl.value;
       const nominalWajib = Number(appState.config.nominalTagihan) || 0;
-      const inputNominal = document.getElementById("quickKasNominal");
+      const selectedMonth = document.getElementById("filterBulan").value;
 
       if (!nama) {
-        inputNominal.value = nominalWajib;
+        nominalEl.value = nominalWajib > 0 ? nominalWajib : "";
         return;
       }
 
-      const totalBayar = appState.transaksi
-        .filter(t => t.jenis === "Masuk" && t.namaAnggota === nama && (t.bulanTagihan === selectedMonth || t.tanggal.startsWith(selectedMonth)))
+      const totalBayarBulanIni = appState.transaksi
+        .filter(t => t.jenis === "Masuk" && t.namaAnggota === nama && (t.bulanTagihan === selectedMonth || (t.tanggal && t.tanggal.startsWith(selectedMonth))))
         .reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
 
-      const sisa = Math.max(0, nominalWajib - totalBayar);
-      inputNominal.value = sisa > 0 ? sisa : nominalWajib;
+      const sisa = Math.max(0, nominalWajib - totalBayarBulanIni);
+      nominalEl.value = sisa > 0 ? sisa : nominalWajib;
+    }
+
+    function handleMetodeChange(prefix) {
+      const metodeEl = document.getElementById(prefix === "quick" ? "quickKasMetode" : "trxMetode");
+      const platformEl = document.getElementById(prefix === "quick" ? "quickKasPlatform" : "trxPlatform");
+      if (!metodeEl || !platformEl) return;
+
+      if (metodeEl.value === "Cash") {
+        platformEl.value = "Tunai Langsung";
+      } else if (platformEl.value === "Tunai Langsung") {
+        platformEl.value = "BCA";
+      }
     }
 
     async function submitBayarKasCepat(e) {
       e.preventDefault();
       const nama = document.getElementById("quickKasAnggota").value;
+      const metode = document.getElementById("quickKasMetode").value || "Cash";
+      const platform = document.getElementById("quickKasPlatform").value || "Tunai Langsung";
       const tanggal = document.getElementById("quickKasTanggal").value;
       const nominal = Number(document.getElementById("quickKasNominal").value) || 0;
       if (!nama || !tanggal || nominal <= 0) {
         showToast("Pilih nama anggota, tanggal bayar, dan nominal yang valid!", "warning");
         return;
       }
-      await quickBayarKas(nama, nominal, tanggal);
+      await quickBayarKas(nama, nominal, tanggal, metode, platform);
     }
 
-    async function quickBayarKas(namaAnggota, nominal, customDate = null) {
+    async function quickBayarKas(namaAnggota, nominal, customDate = null, customMetode = null, customPlatform = null) {
       const selectedMonth = document.getElementById("filterBulan").value;
       const inputKasDate = document.getElementById("quickKasTanggal") ? document.getElementById("quickKasTanggal").value : "";
       const tanggalBayar = customDate || inputKasDate || new Date().toISOString().split("T")[0];
+      const metode = customMetode || (document.getElementById("quickKasMetode") ? document.getElementById("quickKasMetode").value : "Cash");
+      const platform = customPlatform || (document.getElementById("quickKasPlatform") ? document.getElementById("quickKasPlatform").value : "Tunai Langsung");
       const namaBulan = formatNamaBulan(selectedMonth);
 
       const newTrx = {
         tanggal: tanggalBayar,
         bulanTagihan: selectedMonth,
         jenis: "Masuk",
+        metode: metode,
+        platform: platform,
         kategori: "Iuran Kas Wajib",
         namaAnggota: namaAnggota,
         nominal: nominal,
-        keterangan: `Pembayaran kas ${namaBulan} - ${namaAnggota}`
+        keterangan: `Pembayaran kas ${namaBulan} - ${namaAnggota} (${metode} - ${platform})`
       };
 
       if (getActiveGasUrl().includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
@@ -1541,7 +1608,7 @@
           keluar: 0
         });
         renderAllViews();
-        showToast(`Pembayaran kas ${namaAnggota} (${formatRupiah(nominal)}) dicatat (Mode Demo)!`, "success");
+        showToast(`Pembayaran kas ${namaAnggota} (${metode} • ${platform}) dicatat (Mode Demo)!`, "success");
         return;
       }
 
@@ -1558,21 +1625,29 @@
     async function submitTransaksi(e) {
       e.preventDefault();
       const jenis = document.getElementById("trxJenis").value;
+      const metode = document.getElementById("trxMetode").value || "Cash";
+      const platform = document.getElementById("trxPlatform").value || "Tunai Langsung";
       const tanggal = document.getElementById("trxTanggal").value;
       const kategori = document.getElementById("trxKategori").value;
       const nominal = Number(document.getElementById("trxNominal").value) || 0;
-      const keterangan = document.getElementById("trxKeterangan").value.trim();
+      const rawKeterangan = document.getElementById("trxKeterangan").value.trim();
 
-      if (!tanggal || nominal <= 0 || !keterangan) {
+      if (!tanggal || nominal <= 0 || !rawKeterangan) {
         showToast("Lengkapi tanggal, nominal, dan keterangan transaksi!", "warning");
         return;
       }
+
+      const keterangan = rawKeterangan.includes(`(${metode}`)
+        ? rawKeterangan
+        : `${rawKeterangan} [${metode} - ${platform}]`;
 
       const bulanTagihan = tanggal.substring(0, 7);
       const payloadData = {
         tanggal,
         bulanTagihan,
         jenis,
+        metode,
+        platform,
         kategori,
         namaAnggota: "-",
         nominal,
@@ -1633,6 +1708,8 @@
       document.getElementById("editTrxId").value = trx.id;
       document.getElementById("editTrxTanggal").value = trx.tanggal;
       document.getElementById("editTrxJenis").value = trx.jenis;
+      document.getElementById("editTrxMetode").value = trx.metode || "Cash";
+      document.getElementById("editTrxPlatform").value = trx.platform || "Tunai Langsung";
       document.getElementById("editTrxKategori").value = trx.kategori;
       document.getElementById("editTrxNominal").value = trx.jenis === "Masuk" ? trx.masuk : trx.keluar;
       document.getElementById("editTrxKeterangan").value = trx.keterangan;
@@ -1649,6 +1726,8 @@
       const id = document.getElementById("editTrxId").value;
       const tanggal = document.getElementById("editTrxTanggal").value;
       const jenis = document.getElementById("editTrxJenis").value;
+      const metode = document.getElementById("editTrxMetode").value || "Cash";
+      const platform = document.getElementById("editTrxPlatform").value.trim() || "Tunai Langsung";
       const kategori = document.getElementById("editTrxKategori").value.trim();
       const nominal = Number(document.getElementById("editTrxNominal").value) || 0;
       const keterangan = document.getElementById("editTrxKeterangan").value.trim();
@@ -1663,6 +1742,8 @@
         tanggal,
         bulanTagihan,
         jenis,
+        metode,
+        platform,
         kategori,
         namaAnggota: existing ? existing.namaAnggota : "-",
         nominal,
