@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kas Digital Terpadu - Khusus Bendahara &amp; Ketua</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link id="dynamicFontLink" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
@@ -131,6 +132,11 @@
           <button onclick="fetchAllData(true)" title="Sinkronkan data terbaru dari Google Sheets" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
             <i id="refreshIcon" class="fa-solid fa-rotate"></i>
             <span class="hidden sm:inline">Sync</span>
+          </button>
+
+          <button onclick="openImportFileModal()" title="Baca &amp; sesuaikan data dari file Excel/CSV/JSON" class="px-3 py-2 rounded-xl text-xs font-bold bg-teal-50 hover:bg-teal-100 text-theme border border-teal-200 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-import"></i>
+            <span>Impor File</span>
           </button>
 
           <button onclick="toggleGuideModal(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5">
@@ -1050,6 +1056,79 @@
     </div>
   </div>
 
+  <!-- Modal Impor & Sinkronisasi File (Anti-Duplikat & Penyesuaian Jumlah) -->
+  <div id="importFileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-100 animate-fade space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-file-import text-theme"></i>
+            <span>Baca &amp; Sesuaikan Data dari File</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Mendukung file <strong>Excel (.xlsx / .xls)</strong>, <strong>CSV (.csv)</strong>, atau <strong>JSON (.json)</strong>. Data yang sudah ada di web tidak ditulis ulang—hanya disesuaikan jumlah/nominal dan detailnya.</p>
+        </div>
+        <button onclick="closeImportFileModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border-2 border-dashed border-teal-300 bg-teal-50/40">
+          <div class="flex-1">
+            <label for="importFileInput" class="block text-xs font-bold text-slate-700 mb-1">Pilih File Laporan Kas / Anggota</label>
+            <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.json" onchange="handleImportFileSelect(event)"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-700 file:text-white hover:file:bg-teal-800 cursor-pointer">
+          </div>
+          <button type="button" onclick="downloadTemplateImportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shrink-0 transition">
+            <i class="fa-solid fa-download mr-1"></i> Unduh Contoh CSV
+          </button>
+        </div>
+
+        <div id="importSummaryBar" class="hidden grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-700">Data Baru</div>
+            <div id="impCountNew" class="text-base font-extrabold text-emerald-800">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[11px] font-bold text-amber-700">Disesuaikan (Update)</div>
+            <div id="impCountUpdate" class="text-base font-extrabold text-amber-800">0</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-600">Sudah Sama (Dilewati)</div>
+            <div id="impCountSkip" class="text-base font-extrabold text-slate-700">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="importPreviewWrapper" class="hidden flex-1 overflow-auto border border-slate-200 rounded-2xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 sticky top-0">
+            <tr class="text-[11px] font-bold text-slate-500 uppercase">
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Tanggal / Bulan</th>
+              <th class="py-2.5 px-3">Nama / Keterangan</th>
+              <th class="py-2.5 px-3 text-right">Jumlah Web</th>
+              <th class="py-2.5 px-3 text-right">Jumlah File</th>
+            </tr>
+          </thead>
+          <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 shrink-0">
+        <span id="importHintText" class="text-[11px] text-slate-500">Pilih file untuk memeriksa kecocokan data sebelum disimpan.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeImportFileModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            Tutup
+          </button>
+          <button type="button" id="btnApplyImport" disabled onclick="applyImportedData()" class="px-5 py-2 rounded-xl text-xs font-bold bg-theme bg-theme-hover disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition">
+            Terapkan &amp; Sinkronkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- JAVASCRIPT APLIKASI                                                   -->
   <!-- ===================================================================== -->
@@ -1297,20 +1376,35 @@
       const action = payload.action;
       const dataObj = payload.data || {};
 
+      // Jalur khusus editTransaksi: kirim parameter individual lewat URLSearchParams agar aman dari pemotongan JSON/CORS redirect GAS
       if (action === "editTransaksi") {
         try {
-          const encoded = encodeURIComponent(JSON.stringify(dataObj));
-          const getUrl = `${GAS_WEB_APP_URL}?action=editTransaksi&data=${encoded}&t=${Date.now()}`;
+          const params = new URLSearchParams();
+          params.set("action", "editTransaksi");
+          params.set("id", String(dataObj.id || "").trim());
+          params.set("tanggal", String(dataObj.tanggal || ""));
+          params.set("bulanTagihan", String(dataObj.bulanTagihan || ""));
+          params.set("jenis", String(dataObj.jenis || "Masuk"));
+          params.set("metode", String(dataObj.metode || "Cash"));
+          params.set("platform", String(dataObj.platform || "Tunai Langsung"));
+          params.set("kategori", String(dataObj.kategori || "Lainnya"));
+          params.set("nominal", String(Number(dataObj.nominal) || 0));
+          params.set("keterangan", String(dataObj.keterangan || ""));
+          params.set("namaAnggota", String(dataObj.namaAnggota || "-"));
+          params.set("t", String(Date.now()));
+
+          const getUrl = `${GAS_WEB_APP_URL}?${params.toString()}`;
           const res = await fetch(getUrl, { method: "GET", redirect: "follow" });
           const text = await res.text();
           try {
             const parsed = JSON.parse(text);
             if (parsed.status === "success") return parsed;
+            console.warn("editTransaksi GET response:", parsed);
           } catch (_) {
             if (res.ok) return { status: "success", message: "Diperbarui" };
           }
         } catch (err) {
-          console.warn("Fallback editTransaksi GET error:", err);
+          console.warn("editTransaksi GET error:", err);
         }
       }
 
@@ -3010,6 +3104,423 @@
       if (!q && prevVal && matches.some(a => String(a.id) === String(prevVal))) {
         sel.value = prevVal;
       }
+    }
+
+    // =========================================================================
+    // IMPOR & SINKRONISASI DATA DARI FILE (ANTI-DUPLIKAT + PENYESUAIAN JUMLAH)
+    // =========================================================================
+    let pendingImportPlan = {
+      toAddTrx: [],
+      toUpdateTrx: [],
+      toSkipTrx: [],
+      toAddAnggota: [],
+      toUpdateAnggota: []
+    };
+
+    function openImportFileModal() {
+      pendingImportPlan = { toAddTrx: [], toUpdateTrx: [], toSkipTrx: [], toAddAnggota: [], toUpdateAnggota: [] };
+      const inputEl = document.getElementById("importFileInput");
+      if (inputEl) inputEl.value = "";
+      document.getElementById("importSummaryBar")?.classList.add("hidden");
+      document.getElementById("importPreviewWrapper")?.classList.add("hidden");
+      const btnApply = document.getElementById("btnApplyImport");
+      if (btnApply) btnApply.disabled = true;
+      setElementText("importHintText", "Pilih file (.xlsx, .xls, .csv, atau .json) untuk membandingkan data.");
+      document.getElementById("importFileModal")?.classList.remove("hidden");
+    }
+
+    function closeImportFileModal() {
+      document.getElementById("importFileModal")?.classList.add("hidden");
+    }
+
+    function downloadTemplateImportCSV() {
+      const headers = ["Tanggal", "BulanTagihan", "Jenis", "Kategori", "NamaAnggota", "Keterangan", "Nominal", "Metode", "Platform"];
+      const sampleRows = [
+        ["2026-12-01", "2026-12", "Masuk", "Iuran Kas Wajib", "Budi Santoso", "Kas Desember 2026 - Budi Santoso", "20000", "Cash", "Tunai Langsung"],
+        ["2026-12-03", "2026-12", "Keluar", "Konsumsi Kegiatan", "-", "Snack Rapat Pengurus", "45000", "Transfer", "DANA"]
+      ];
+      const csvContent = [headers.join(","), ...sampleRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Template_Impor_Kas_HIMADIKA.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseFlexibleNumber(val) {
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
+      const cleaned = String(val || "").replace(/[^0-9.-]/g, "");
+      return Number(cleaned) || 0;
+    }
+
+    function parseFlexibleDate(val) {
+      if (!val) return "";
+      if (val instanceof Date && !isNaN(val)) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, "0");
+        const d = String(val.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof val === "number" && val > 20000 && val < 80000) {
+        const excelEpoch = new Date(Date.UTC(1899, 11, 30));
+        const dt = new Date(excelEpoch.getTime() + val * 86400000);
+        return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+      }
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      }
+      return s.substring(0, 10);
+    }
+
+    function getFieldCI(row, candidates) {
+      const keys = Object.keys(row || {});
+      for (const cand of candidates) {
+        const target = cand.toLowerCase().replace(/[^a-z0-9]/g, "");
+        for (const k of keys) {
+          const kNorm = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (kNorm === target || kNorm.includes(target)) {
+            return row[k];
+          }
+        }
+      }
+      return "";
+    }
+
+    async function handleImportFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      try {
+        let rows = [];
+        const fileName = file.name.toLowerCase();
+
+        if (fileName.endsWith(".json")) {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            rows = parsed;
+          } else if (parsed && Array.isArray(parsed.transaksi)) {
+            rows = parsed.transaksi;
+          } else if (parsed && Array.isArray(parsed.anggota)) {
+            rows = parsed.anggota;
+          }
+        } else if (typeof XLSX !== "undefined") {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array", cellDates: true });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        } else {
+          const text = await file.text();
+          const lines = text.split(/\r?\n/).filter(l => l.trim());
+          const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+          rows = lines.slice(1).map(line => {
+            const cols = line.split(",").map(c => c.replace(/^"|"$/g, "").trim());
+            const obj = {};
+            headers.forEach((h, i) => { obj[h] = cols[i] || ""; });
+            return obj;
+          });
+        }
+
+        if (!rows || rows.length === 0) {
+          showToast("File kosong atau format kolom tidak terbaca.", "warning");
+          return;
+        }
+
+        buildImportComparison(rows);
+      } catch (err) {
+        console.error("Import parse error:", err);
+        showToast("Gagal membaca file: " + (err.message || "Format tidak valid"), "error");
+      }
+    }
+
+    function buildImportComparison(rawRows) {
+      const plan = {
+        toAddTrx: [],
+        toUpdateTrx: [],
+        toSkipTrx: [],
+        toAddAnggota: [],
+        toUpdateAnggota: []
+      };
+
+      const todayStr = new Date().toISOString().substring(0, 10);
+
+      rawRows.forEach(row => {
+        const rawNama = String(getFieldCI(row, ["NamaAnggota", "NamaMahasiswa", "Mahasiswa", "Nama"]) || "").trim();
+        const rawTanggal = parseFlexibleDate(getFieldCI(row, ["Tanggal", "Date", "Tgl"]));
+        const rawBulan = String(getFieldCI(row, ["BulanTagihan", "Bulan", "Periode"]) || "").trim();
+        const rawKategori = String(getFieldCI(row, ["Kategori", "Category"]) || "").trim();
+        const rawKet = String(getFieldCI(row, ["Keterangan", "Catatan", "Uraian", "Deskripsi"]) || "").trim();
+        const rawJenis = String(getFieldCI(row, ["Jenis", "Tipe", "Type"]) || "").trim();
+        const rawMetode = String(getFieldCI(row, ["Metode", "Method"]) || "Cash").trim() || "Cash";
+        const rawPlatform = String(getFieldCI(row, ["Platform", "Bank", "EWallet", "Rekening"]) || "Tunai Langsung").trim() || "Tunai Langsung";
+        const rawSemester = String(getFieldCI(row, ["Semester"]) || "").trim();
+        const rawNoWa = String(getFieldCI(row, ["NoWA", "WhatsApp", "NoHP", "Telepon"]) || "").trim();
+
+        const masukVal = parseFlexibleNumber(getFieldCI(row, ["Masuk", "Debet", "Pemasukan"]));
+        const keluarVal = parseFlexibleNumber(getFieldCI(row, ["Keluar", "Kredit", "Pengeluaran"]));
+        const nominalVal = parseFlexibleNumber(getFieldCI(row, ["Nominal", "Jumlah", "Total", "Terbayar", "Bayar"]));
+
+        const isAnggotaOnlyRow = !rawTanggal && !rawKet && masukVal === 0 && keluarVal === 0 && nominalVal === 0 && rawNama;
+
+        if (isAnggotaOnlyRow) {
+          const normNama = normalizePersonName(rawNama);
+          const existingAgt = appState.anggota.find(a => normalizePersonName(a.nama) === normNama);
+          if (!existingAgt) {
+            plan.toAddAnggota.push({
+              nama: rawNama,
+              semester: rawSemester || "Semester 3",
+              status: "Anggota Aktif",
+              noWa: rawNoWa
+            });
+          } else if ((rawSemester && existingAgt.semester !== rawSemester) || (rawNoWa && existingAgt.noWa !== rawNoWa)) {
+            plan.toUpdateAnggota.push({
+              id: existingAgt.id,
+              nama: existingAgt.nama,
+              semester: rawSemester || existingAgt.semester,
+              status: existingAgt.status || "Anggota Aktif",
+              noWa: rawNoWa || existingAgt.noWa
+            });
+          }
+          return;
+        }
+
+        let jenis = "Masuk";
+        let nominal = nominalVal;
+        if (keluarVal > 0 || rawJenis.toLowerCase().includes("keluar")) {
+          jenis = "Keluar";
+          nominal = keluarVal > 0 ? keluarVal : nominalVal;
+        } else if (masukVal > 0) {
+          jenis = "Masuk";
+          nominal = masukVal;
+        }
+
+        if (nominal <= 0 && !rawKet && !rawNama) return;
+
+        const tanggal = rawTanggal || todayStr;
+        const bulanTagihan = /^\d{4}-\d{2}$/.test(rawBulan)
+          ? rawBulan
+          : (tanggal ? tanggal.substring(0, 7) : todayStr.substring(0, 7));
+
+        const isKasRow = rawKategori.toLowerCase().includes("kas") ||
+          (rawNama && rawNama !== "-" && jenis === "Masuk" && (!rawKategori || rawKategori === "Iuran Kas Wajib"));
+
+        const kategori = isKasRow
+          ? "Iuran Kas Wajib"
+          : (rawKategori || (jenis === "Masuk" ? "Pemasukan Lainnya" : "Pengeluaran"));
+
+        const namaAnggota = isKasRow ? (rawNama || "-") : (rawNama || "-");
+        const keterangan = rawKet || (isKasRow && namaAnggota !== "-"
+          ? `Kas ${formatNamaBulan(bulanTagihan)} - ${namaAnggota} [Lunas Kas • ${rawMetode} - ${rawPlatform}]`
+          : `${kategori} [${rawMetode} - ${rawPlatform}]`);
+
+        const incomingItem = {
+          tanggal,
+          bulanTagihan,
+          jenis,
+          kategori,
+          namaAnggota,
+          keterangan,
+          nominal,
+          metode: rawMetode,
+          platform: rawPlatform
+        };
+
+        // Pencocokan anti-duplikat dengan data yang sudah ada di web
+        let matchedExisting = null;
+        if (isKasRow && namaAnggota && namaAnggota !== "-") {
+          const targetNorm = normalizePersonName(namaAnggota);
+          matchedExisting = appState.transaksi.find(t => {
+            const tIsKas = (Number(t.masuk) || 0) > 0 && (t.kategori === "Iuran Kas Wajib" || String(t.kategori || "").toLowerCase().includes("kas"));
+            if (!tIsKas) return false;
+            const sameMonth = (t.bulanTagihan === bulanTagihan) || (t.tanggal && t.tanggal.startsWith(bulanTagihan));
+            if (!sameMonth) return false;
+            const rowPerson = normalizePersonName(t.namaAnggota);
+            const ketNorm = normalizePersonName(t.keterangan);
+            return (rowPerson && rowPerson !== "-" && rowPerson === targetNorm) || ketNorm.includes(targetNorm);
+          });
+        } else {
+          const ketNorm = normalizePersonName(keterangan);
+          matchedExisting = appState.transaksi.find(t => {
+            const existingAmount = jenis === "Masuk" ? (Number(t.masuk) || 0) : (Number(t.keluar) || 0);
+            if (existingAmount <= 0) return false;
+            const sameDate = String(t.tanggal || "") === tanggal;
+            const sameKat = normalizePersonName(t.kategori) === normalizePersonName(kategori);
+            const existingKet = normalizePersonName(t.keterangan);
+            return sameDate && sameKat && (existingKet === ketNorm || existingKet.includes(ketNorm) || ketNorm.includes(existingKet));
+          });
+        }
+
+        if (matchedExisting) {
+          const oldNominal = jenis === "Masuk" ? (Number(matchedExisting.masuk) || 0) : (Number(matchedExisting.keluar) || 0);
+          const isSameAmount = oldNominal === nominal;
+          const isSameDate = String(matchedExisting.tanggal || "") === tanggal;
+          const isSameKet = String(matchedExisting.keterangan || "").trim() === keterangan.trim();
+
+          if (isSameAmount && isSameDate && isSameKet) {
+            plan.toSkipTrx.push({ existing: matchedExisting, incoming: incomingItem });
+          } else {
+            plan.toUpdateTrx.push({
+              existing: matchedExisting,
+              incoming: {
+                ...incomingItem,
+                id: matchedExisting.id
+              }
+            });
+          }
+        } else {
+          plan.toAddTrx.push(incomingItem);
+        }
+      });
+
+      pendingImportPlan = plan;
+      renderImportPreview();
+    }
+
+    function renderImportPreview() {
+      const { toAddTrx, toUpdateTrx, toSkipTrx, toAddAnggota, toUpdateAnggota } = pendingImportPlan;
+      const totalNew = toAddTrx.length + toAddAnggota.length;
+      const totalUpd = toUpdateTrx.length + toUpdateAnggota.length;
+      const totalSkip = toSkipTrx.length;
+
+      setElementText("impCountNew", String(totalNew));
+      setElementText("impCountUpdate", String(totalUpd));
+      setElementText("impCountSkip", String(totalSkip));
+
+      document.getElementById("importSummaryBar")?.classList.remove("hidden");
+      document.getElementById("importPreviewWrapper")?.classList.remove("hidden");
+
+      const tbody = document.getElementById("importPreviewBody");
+      if (!tbody) return;
+
+      const previewRows = [];
+
+      toAddTrx.forEach(item => {
+        previewRows.push(`
+          <tr class="bg-emerald-50/30">
+            <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">+ Baru</span></td>
+            <td class="py-2 px-3 whitespace-nowrap text-slate-600">${escapeHtml(item.tanggal)}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(item.keterangan)}</td>
+            <td class="py-2 px-3 text-right text-slate-400">-</td>
+            <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRupiah(item.nominal)}</td>
+          </tr>
+        `);
+      });
+
+      toUpdateTrx.forEach(({ existing, incoming }) => {
+        const oldNom = incoming.jenis === "Masuk" ? (Number(existing.masuk) || 0) : (Number(existing.keluar) || 0);
+        previewRows.push(`
+          <tr class="bg-amber-50/40">
+            <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">↻ Sesuaikan</span></td>
+            <td class="py-2 px-3 whitespace-nowrap text-slate-600">${escapeHtml(incoming.tanggal)}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(incoming.keterangan)}</td>
+            <td class="py-2 px-3 text-right text-slate-500 line-through">${formatRupiah(oldNom)}</td>
+            <td class="py-2 px-3 text-right font-extrabold text-amber-800">${formatRupiah(incoming.nominal)}</td>
+          </tr>
+        `);
+      });
+
+      toAddAnggota.forEach(agt => {
+        previewRows.push(`
+          <tr class="bg-emerald-50/30">
+            <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">+ Mahasiswa</span></td>
+            <td class="py-2 px-3 whitespace-nowrap text-slate-600">${escapeHtml(agt.semester)}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(agt.nama)}</td>
+            <td class="py-2 px-3 text-right text-slate-400">-</td>
+            <td class="py-2 px-3 text-right text-slate-500">Data Anggota</td>
+          </tr>
+        `);
+      });
+
+      toSkipTrx.forEach(({ existing, incoming }) => {
+        previewRows.push(`
+          <tr class="opacity-65">
+            <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">= Sama (Lewati)</span></td>
+            <td class="py-2 px-3 whitespace-nowrap text-slate-500">${escapeHtml(incoming.tanggal)}</td>
+            <td class="py-2 px-3 text-slate-600">${escapeHtml(existing.keterangan)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-slate-600">${formatRupiah(incoming.nominal)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-slate-600">${formatRupiah(incoming.nominal)}</td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = previewRows.length > 0
+        ? previewRows.join("")
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Tidak ada baris valid ditemukan di dalam file.</td></tr>`;
+
+      const btnApply = document.getElementById("btnApplyImport");
+      const actionableCount = totalNew + totalUpd;
+      if (btnApply) btnApply.disabled = actionableCount === 0;
+
+      setElementText(
+        "importHintText",
+        actionableCount > 0
+          ? `${totalNew} data baru akan ditambahkan & ${totalUpd} data akan disesuaikan (${totalSkip} data sama dilewati).`
+          : `Semua data di dalam file (${totalSkip} baris) sudah cocok dengan data di web.`
+      );
+    }
+
+    async function applyImportedData() {
+      const { toAddTrx, toUpdateTrx, toAddAnggota, toUpdateAnggota } = pendingImportPlan;
+      const btnApply = document.getElementById("btnApplyImport");
+      if (btnApply) btnApply.disabled = true;
+
+      showToast("Menyesuaikan & menyinkronkan data dari file ke Google Sheets...", "info");
+
+      // 1. Update data yang sudah ada di web (tanpa membuat duplikat)
+      for (const { incoming } of toUpdateTrx) {
+        const idx = appState.transaksi.findIndex(t => String(t.id) === String(incoming.id));
+        if (idx !== -1) {
+          appState.transaksi[idx] = {
+            ...appState.transaksi[idx],
+            tanggal: incoming.tanggal,
+            bulanTagihan: incoming.bulanTagihan,
+            jenis: incoming.jenis,
+            kategori: incoming.kategori,
+            namaAnggota: incoming.namaAnggota,
+            keterangan: incoming.keterangan,
+            masuk: incoming.jenis === "Masuk" ? incoming.nominal : 0,
+            keluar: incoming.jenis === "Keluar" ? incoming.nominal : 0,
+            metode: incoming.metode,
+            platform: incoming.platform
+          };
+        }
+        await postToCloud({ action: "editTransaksi", data: incoming });
+      }
+
+      // 2. Tambahkan data transaksi baru yang belum ada di web
+      for (let i = 0; i < toAddTrx.length; i++) {
+        const item = toAddTrx[i];
+        appState.transaksi.unshift({
+          id: "TRX-" + Date.now() + "-" + i,
+          tanggal: item.tanggal,
+          bulanTagihan: item.bulanTagihan,
+          jenis: item.jenis,
+          kategori: item.kategori,
+          namaAnggota: item.namaAnggota,
+          keterangan: item.keterangan,
+          masuk: item.jenis === "Masuk" ? item.nominal : 0,
+          keluar: item.jenis === "Keluar" ? item.nominal : 0,
+          metode: item.metode,
+          platform: item.platform
+        });
+        await postToCloud({ action: "addTransaksi", data: item });
+      }
+
+      // 3. Sinkronkan data mahasiswa bila file berisi daftar mahasiswa
+      for (const agt of [...toAddAnggota, ...toUpdateAnggota]) {
+        await postToCloud({ action: "saveAnggota", data: agt });
+      }
+
+      closeImportFileModal();
+      populateQuickKasDropdown();
+      renderAllViews();
+      showToast(`Selesai! ${toAddTrx.length + toAddAnggota.length} data baru ditambahkan & ${toUpdateTrx.length + toUpdateAnggota.length} data disesuaikan.`, "success");
+      setTimeout(() => fetchAllData(false), 1000);
     }
   </script>
 </body>
