@@ -420,7 +420,7 @@
 
               <div class="sm:col-span-1 lg:col-span-3">
                 <label for="quickKasBulanTagihan" class="block text-xs font-bold text-slate-600 mb-1.5">Mulai Bulan Kas</label>
-                <input type="month" id="quickKasBulanTagihan" required onchange="autoFillSisaTagihan()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-600">
+                <input type="month" id="quickKasBulanTagihan" required onchange="handleQuickKasBulanChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-600">
               </div>
 
               <div class="sm:col-span-1 lg:col-span-2">
@@ -477,13 +477,14 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Daftar Tagihan &amp; Kekurangan Iuran Kas Bulan Ini</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Daftar Tagihan &amp; Kekurangan Iuran Kas (<span id="lblBulanTabelTagihan">-</span>)</h3>
               <p class="text-xs text-slate-500 mt-0.5">Nominal kekurangan dapat ditulis/diubah langsung pada kolom <strong>Kekurangan (Rp)</strong> untuk masing-masing mahasiswa.</p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <input type="text" id="searchTagihan" oninput="renderTagihanAnggota(document.getElementById('filterBulan').value)" placeholder="Cari nama / inisial / semester..."
-                class="w-full sm:w-64 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
-              <select id="filterStatusTagihan" onchange="renderTagihanAnggota(document.getElementById('filterBulan').value)" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white font-medium">
+              <input type="month" id="tagihanBulanPicker" onchange="handleTagihanBulanPickerChange()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <input type="text" id="searchTagihan" oninput="renderTagihanAnggota(getActiveTagihanMonth())" placeholder="Cari nama / inisial / semester..."
+                class="w-full sm:w-56 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <select id="filterStatusTagihan" onchange="renderTagihanAnggota(getActiveTagihanMonth())" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-white font-medium">
                 <option value="ALL">Semua Status</option>
                 <option value="LUNAS">Sudah Lunas</option>
                 <option value="KURANG">Kurang Bayar (Cicilan)</option>
@@ -515,7 +516,7 @@
               <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Riwayat Pembayaran Kas Tercatat (<span id="lblBulanRiwayatKas">-</span>)</h3>
               <p class="text-xs text-slate-500">Salah input nama, tanggal, metode/platform, atau nominal kas? Klik ikon pensil untuk mengedit atau ikon sampah untuk menghapus.</p>
             </div>
-            <input type="text" id="searchRiwayatKas" oninput="renderRiwayatKasBulan(document.getElementById('filterBulan').value)" placeholder="Cari nama / metode / platform..."
+            <input type="text" id="searchRiwayatKas" oninput="renderRiwayatKasBulan(getActiveTagihanMonth())" placeholder="Cari nama / metode / platform..."
               class="w-full md:w-64 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
           </div>
           <div class="overflow-x-auto">
@@ -1101,6 +1102,8 @@
       if (qKasTgl) qKasTgl.value = `${yyyy}-${mm}-${dd}`;
       const qKasBln = document.getElementById("quickKasBulanTagihan");
       if (qKasBln) qKasBln.value = `${yyyy}-${mm}`;
+      const tagihanBln = document.getElementById("tagihanBulanPicker");
+      if (tagihanBln) tagihanBln.value = `${yyyy}-${mm}`;
 
       applyThemeAndConfig();
       syncKategoriOptions(true);
@@ -1208,9 +1211,11 @@
         if (view) view.classList.toggle("hidden", t !== tabName);
       });
       if (tabName === "tagihan") {
+        const activeTagMonth = getActiveTagihanMonth();
         populateQuickKasDropdown();
         autoFillSisaTagihan();
-        renderRiwayatKasBulan(document.getElementById("filterBulan").value);
+        renderTagihanAnggota(activeTagMonth);
+        renderRiwayatKasBulan(activeTagMonth);
       } else if (tabName === "cekbulanan") {
         renderCekKasBulanan();
       } else if (tabName === "anggota") {
@@ -1607,11 +1612,13 @@
     // --- Render Seluruh Tampilan ---
     function renderAllViews() {
       const selectedMonth = document.getElementById("filterBulan")?.value || "";
+      const activeTagMonth = getActiveTagihanMonth();
       const periode = getActivePeriodeFilter();
-      const namaBulanIndo = formatNamaBulan(selectedMonth);
+      const namaBulanIndo = formatNamaBulan(activeTagMonth);
 
       setElementText("lblBulanAktif", periode.label);
       setElementText("lblBulanTagihan", namaBulanIndo);
+      setElementText("lblBulanTabelTagihan", namaBulanIndo);
       setElementText("lblPeriodeRincian", periode.label);
       setElementText("badgeModePeriode", periode.mode === "tahunan" ? "Mode: Pertahun" : "Mode: Perbulan");
       setElementText("lblTitleMasukPeriode", periode.mode === "tahunan" ? `Pemasukan (${periode.label})` : `Pemasukan (${periode.shortLabel})`);
@@ -1706,8 +1713,8 @@
       renderSplitTableBody("tabelLainnyaBulanBody", lainnyaList, "lainnya", `Belum ada catatan lainnya pada ${periode.label}.`);
 
       renderRiwayatLengkapTab();
-      renderTagihanAnggota(selectedMonth);
-      renderRiwayatKasBulan(selectedMonth);
+      renderTagihanAnggota(activeTagMonth);
+      renderRiwayatKasBulan(activeTagMonth);
       renderCekKasBulanan();
       renderDaftarAnggotaTab();
       autoFillSisaTagihan();
@@ -2138,9 +2145,9 @@
     // Manajemen Kekurangan Kas Manual Per Anggota & Per Bulan (Disimpan di Cloud Config)
     function getCustomKekuranganMap() {
       try {
-        const raw = appState.config?.customKekuranganMap;
-        if (!raw) return {};
-        return typeof raw === "string" ? JSON.parse(raw) : (raw || {});
+        const raw = appState.config.customKekuranganMap || "{}";
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        return parsed && typeof parsed === "object" ? parsed : {};
       } catch (_) {
         return {};
       }
@@ -2148,39 +2155,80 @@
 
     function getCustomKekuranganValue(namaAnggota, monthStr) {
       const map = getCustomKekuranganMap();
-      const key = `${monthStr}::${String(namaAnggota || "").trim().toLowerCase()}`;
-      if (Object.prototype.hasOwnProperty.call(map, key)) {
-        return Math.max(0, Number(map[key]) || 0);
+      const norm = normalizePersonName(namaAnggota);
+      const rawLower = String(namaAnggota || "").trim().toLowerCase();
+      const keyNorm = `${monthStr}::${norm}`;
+      const keyRaw = `${monthStr}::${rawLower}`;
+      if (Object.prototype.hasOwnProperty.call(map, keyNorm)) {
+        return Math.max(0, Number(map[keyNorm]) || 0);
+      }
+      if (Object.prototype.hasOwnProperty.call(map, keyRaw)) {
+        return Math.max(0, Number(map[keyRaw]) || 0);
       }
       return null;
     }
 
-    async function saveCustomKekurangan(namaAnggota, monthStr, nominalKurang, silent = false) {
+    async function saveCustomKekurangan(namaAnggota, monthStr, valRaw) {
+      const val = Math.max(0, Number(valRaw) || 0);
       const map = getCustomKekuranganMap();
-      const key = `${monthStr}::${String(namaAnggota || "").trim().toLowerCase()}`;
-      const cleanVal = Math.max(0, Number(nominalKurang) || 0);
-      map[key] = cleanVal;
-
-      const jsonStr = JSON.stringify(map);
-      appState.config.customKekuranganMap = jsonStr;
+      const key = `${monthStr}::${normalizePersonName(namaAnggota)}`;
+      map[key] = val;
+      appState.config.customKekuranganMap = JSON.stringify(map);
       renderAllViews();
 
-      if (!silent) {
-        showToast(`Menyimpan kekurangan ${namaAnggota} (${formatRupiah(cleanVal)})...`, "info");
+      const res = await postToCloud({
+        action: "saveConfig",
+        config: { customKekuranganMap: appState.config.customKekuranganMap }
+      });
+      if (res.status === "success") {
+        showToast(`Kekurangan ${namaAnggota} (${formatNamaBulan(monthStr)}) disimpan: ${formatRupiah(val)}`, "success");
+      } else {
+        showToast("Gagal menyimpan kekurangan ke Cloud.", "warning");
       }
-      const res = await postToCloud({ action: "saveConfig", config: { customKekuranganMap: jsonStr } });
-      if (!silent) {
-        if (res.status === "success") {
-          showToast("Kekurangan iuran kas tersimpan!", "success");
-        } else {
-          showToast("Gagal menyinkronkan kekurangan ke Cloud.", "warning");
-        }
-      }
+    }
+
+    function normalizePersonName(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/['’`.,()-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getActiveTagihanMonth() {
+      const tagPicker = document.getElementById("tagihanBulanPicker")?.value;
+      if (tagPicker && /^\d{4}-\d{2}$/.test(tagPicker)) return tagPicker;
+      const qKasBln = document.getElementById("quickKasBulanTagihan")?.value;
+      if (qKasBln && /^\d{4}-\d{2}$/.test(qKasBln)) return qKasBln;
+      return document.getElementById("filterBulan")?.value || "";
+    }
+
+    function handleQuickKasBulanChange() {
+      const qKasBln = document.getElementById("quickKasBulanTagihan")?.value || "";
+      const tagPicker = document.getElementById("tagihanBulanPicker");
+      if (qKasBln && tagPicker) tagPicker.value = qKasBln;
+      setElementText("lblBulanTagihan", formatNamaBulan(qKasBln));
+      setElementText("lblBulanTabelTagihan", formatNamaBulan(qKasBln));
+      autoFillSisaTagihan();
+      renderTagihanAnggota(qKasBln);
+      renderRiwayatKasBulan(qKasBln);
+    }
+
+    function handleTagihanBulanPickerChange() {
+      const tagPickerVal = document.getElementById("tagihanBulanPicker")?.value || "";
+      const qKasBln = document.getElementById("quickKasBulanTagihan");
+      if (tagPickerVal && qKasBln) qKasBln.value = tagPickerVal;
+      setElementText("lblBulanTagihan", formatNamaBulan(tagPickerVal));
+      setElementText("lblBulanTabelTagihan", formatNamaBulan(tagPickerVal));
+      autoFillSisaTagihan();
+      renderTagihanAnggota(tagPickerVal);
+      renderRiwayatKasBulan(tagPickerVal);
     }
 
     // Hitung total terbayar dan sisa kekurangan manual per anggota & bulan
     function getSisaTagihanAnggota(namaAnggota, monthStr) {
-      const targetName = String(namaAnggota || "").trim().toLowerCase();
+      const targetName = normalizePersonName(namaAnggota);
+      const targetBulanLabel = normalizePersonName(formatNamaBulan(monthStr));
       let terbayar = 0;
 
       (appState.transaksi || []).forEach(t => {
@@ -2190,14 +2238,15 @@
         const isKas = t.kategori === "Iuran Kas Wajib" || katLower.includes("iuran kas") || katLower.includes("uang kas");
         if (!isKas) return;
 
+        const ketNorm = normalizePersonName(t.keterangan);
         const matchMonth = !monthStr ||
           t.bulanTagihan === monthStr ||
-          (t.tanggal && t.tanggal.startsWith(monthStr));
+          (t.tanggal && t.tanggal.startsWith(monthStr)) ||
+          (targetBulanLabel && ketNorm.includes(targetBulanLabel));
         if (!matchMonth) return;
 
-        const rowName = String(t.namaAnggota || "").trim().toLowerCase();
-        const ketLower = String(t.keterangan || "").toLowerCase();
-        if ((rowName && rowName === targetName) || (targetName && ketLower.includes(`- ${targetName}`))) {
+        const rowName = normalizePersonName(t.namaAnggota);
+        if ((rowName && rowName !== "-" && rowName === targetName) || (targetName && ketNorm.includes(targetName))) {
           terbayar += masuk;
         }
       });
@@ -2248,8 +2297,15 @@
     function handleQuickKasDateChange() {
       const tgl = document.getElementById("quickKasTanggal")?.value || "";
       const blnInput = document.getElementById("quickKasBulanTagihan");
-      if (tgl && /^\d{4}-\d{2}/.test(tgl) && blnInput) {
-        blnInput.value = tgl.substring(0, 7);
+      const tagPicker = document.getElementById("tagihanBulanPicker");
+      if (tgl && /^\d{4}-\d{2}/.test(tgl)) {
+        const ym = tgl.substring(0, 7);
+        if (blnInput) blnInput.value = ym;
+        if (tagPicker) tagPicker.value = ym;
+        setElementText("lblBulanTagihan", formatNamaBulan(ym));
+        setElementText("lblBulanTabelTagihan", formatNamaBulan(ym));
+        renderTagihanAnggota(ym);
+        renderRiwayatKasBulan(ym);
       }
       autoFillSisaTagihan();
     }
@@ -2855,7 +2911,7 @@
     }
 
     function shareAllBillsWA() {
-      const selectedMonth = document.getElementById("filterBulan").value;
+      const selectedMonth = getActiveTagihanMonth();
       const cfg = appState.config;
       const bulanLabel = formatNamaBulan(selectedMonth);
 
