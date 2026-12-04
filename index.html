@@ -2327,10 +2327,21 @@
       }
 
       const { totalTerbayar, totalSisa, months } = getMultiMonthTagihanInfo(agt.nama, selectedMonth, jmlBulan);
+      const alreadyPaidMonths = months.filter(ym => {
+        const info = getSisaTagihanAnggota(agt.nama, ym);
+        return info.isLunas;
+      });
+
       if (badgeEl) {
-        badgeEl.textContent = jmlBulan > 1
-          ? `${jmlBulan} Bulan (${formatNamaBulan(months[0])} s/d ${formatNamaBulan(months[months.length - 1])}) • Kekurangan: ${formatRupiah(totalSisa)}`
-          : `Terbayar: ${formatRupiah(totalTerbayar)} • Kekurangan: ${formatRupiah(totalSisa)}`;
+        if (alreadyPaidMonths.length > 0 && totalSisa <= 0) {
+          badgeEl.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300";
+          badgeEl.textContent = `⚠ Sudah Lunas: ${alreadyPaidMonths.map(formatNamaBulan).join(", ")}`;
+        } else {
+          badgeEl.className = "px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-bold border border-teal-200/80";
+          badgeEl.textContent = jmlBulan > 1
+            ? `${jmlBulan} Bulan (${formatNamaBulan(months[0])} s/d ${formatNamaBulan(months[months.length - 1])}) • Kekurangan: ${formatRupiah(totalSisa)}`
+            : `Terbayar: ${formatRupiah(totalTerbayar)} • Kekurangan: ${formatRupiah(totalSisa)}`;
+        }
       }
       if (totalSisa > 0) {
         nomEl.value = totalSisa;
@@ -2354,11 +2365,15 @@
         return;
       }
       const { months } = getMultiMonthTagihanInfo(agt.nama, selectedMonth, jmlBulan);
+      const alreadyPaidMonths = months.filter(ym => getSisaTagihanAnggota(agt.nama, ym).isLunas);
       const rentangLabel = jmlBulan > 1
         ? `${formatNamaBulan(months[0])} s/d ${formatNamaBulan(months[months.length - 1])} (${jmlBulan} bulan)`
         : formatNamaBulan(selectedMonth);
 
-      if (sisaKurangManual > 0) {
+      if (alreadyPaidMonths.length > 0) {
+        const daftarSudah = alreadyPaidMonths.map(formatNamaBulan).join(", ");
+        previewEl.innerHTML = `<span class="text-rose-700 font-bold">⛔ Perhatian:</span> <strong>${escapeHtml(agt.nama)}</strong> sudah tercatat membayar/lunas untuk bulan <strong>${escapeHtml(daftarSudah)}</strong>. Tidak perlu dicatat ulang pada bulan tersebut.`;
+      } else if (sisaKurangManual > 0) {
         previewEl.innerHTML = `<span class="text-amber-700 font-bold">⚠ Kurang Bayar / Cicilan (${escapeHtml(rentangLabel)}):</span> Dibayar ${formatRupiah(nom)}, sisa kekurangan dicatat sebesar <strong>${formatRupiah(sisaKurangManual)}</strong>.`;
       } else {
         previewEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Lunas (${escapeHtml(rentangLabel)}):</span> Pembayaran ${formatRupiah(nom)} ditandai lunas tanpa sisa kekurangan.`;
@@ -2387,7 +2402,33 @@
         return;
       }
 
-      const months = getConsecutiveMonths(bulanTagihan, jmlBulan);
+      const allTargetMonths = getConsecutiveMonths(bulanTagihan, jmlBulan);
+      const sudahBayarMonths = [];
+      const belumBayarMonths = [];
+
+      allTargetMonths.forEach(ym => {
+        const info = getSisaTagihanAnggota(agt.nama, ym);
+        if (info.isLunas) {
+          sudahBayarMonths.push(ym);
+        } else {
+          belumBayarMonths.push(ym);
+        }
+      });
+
+      // Jika seluruh bulan yang dipilih sudah terbayar/lunas, hentikan & tampilkan notifikasi
+      if (belumBayarMonths.length === 0) {
+        const daftarBulanSudah = sudahBayarMonths.map(formatNamaBulan).join(", ");
+        showToast(`Ditolak: ${agt.nama} sudah tercatat membayar pada bulan ${daftarBulanSudah}. Tidak perlu ditulis ulang!`, "warning");
+        return;
+      }
+
+      // Jika mode multi-bulan dan sebagian bulan sudah bayar, lewati otomatis bulan yang sudah bayar
+      if (sudahBayarMonths.length > 0) {
+        const daftarLewat = sudahBayarMonths.map(formatNamaBulan).join(", ");
+        showToast(`Info: Bulan ${daftarLewat} sudah dibayar ${agt.nama} sehingga dilewati otomatis.`, "info");
+      }
+
+      const months = belumBayarMonths;
       const perBulanNominal = Math.floor(nominal / months.length);
       const remainderNominal = nominal - (perBulanNominal * months.length);
       const recordsToSave = [];
