@@ -1056,6 +1056,75 @@
     </div>
   </div>
 
+  <!-- Modal Pop-up Total Tagihan Saat Menagih via WhatsApp -->
+  <div id="waTagihanModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 animate-fade space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="waModalTitle" class="text-base font-extrabold text-slate-900 truncate">Rincian Total Tagihan WA</h3>
+            <p id="waModalSubtitle" class="text-xs text-slate-500 truncate">Periksa total sebelum membuka WhatsApp</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeWaTagihanModal()" class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Pilihan Cakupan Tagihan -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <button type="button" id="btnWaScopeAll" onclick="setWaModalScope('ALL')" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition truncate">
+          Total Semua Bulan
+        </button>
+        <button type="button" id="btnWaScopeMonth" onclick="setWaModalScope('MONTH')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition truncate">
+          Bulan Terpilih
+        </button>
+      </div>
+
+      <!-- Kartu Ringkasan Total yang Harus Dibayarkan (Simpel & Bisa Diedit Manual) -->
+      <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="waModalTotalInput" class="text-[11px] font-bold uppercase tracking-wide text-emerald-800">
+            Total Tagihan
+          </label>
+          <span id="waModalCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-800 border border-emerald-200 shrink-0">0 Bulan</span>
+        </div>
+        <div class="flex items-center gap-2 bg-white border border-emerald-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-xl px-3.5 py-2 transition">
+          <span class="text-base sm:text-lg font-extrabold text-emerald-700">Rp</span>
+          <input type="number" id="waModalTotalInput" min="0" value="0"
+            oninput="handleWaManualTotalChange(this.value)"
+            class="w-full bg-transparent text-xl sm:text-2xl font-extrabold text-slate-900 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Rincian Per Bulan / Per Orang -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-700">Rincian Tagihan:</div>
+        <div id="waModalRincianList" class="max-h-32 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+      </div>
+
+      <!-- Pratinjau & Edit Teks Pesan WA -->
+      <div>
+        <label for="waModalMessageText" class="block text-xs font-bold text-slate-700 mb-1.5">Pratinjau Pesan WhatsApp:</label>
+        <textarea id="waModalMessageText" rows="4" class="w-full border border-slate-200 rounded-2xl p-3 text-xs leading-relaxed text-slate-800 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"></textarea>
+      </div>
+
+      <!-- Tombol Aksi Bawah -->
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeWaTagihanModal()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Batal
+        </button>
+        <button type="button" onclick="confirmSendWaFromModal()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Kirim WA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Impor & Sinkronisasi File (Anti-Duplikat & Penyesuaian Jumlah) -->
   <div id="importFileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-100 animate-fade space-y-4 max-h-[90vh] flex flex-col">
@@ -1183,6 +1252,8 @@
       if (qKasBln) qKasBln.value = `${yyyy}-${mm}`;
       const tagihanBln = document.getElementById("tagihanBulanPicker");
       if (tagihanBln) tagihanBln.value = `${yyyy}-${mm}`;
+      const tagihWaBln = document.getElementById("tagihWaBulanPicker");
+      if (tagihWaBln) tagihWaBln.value = `${yyyy}-${mm}`;
 
       applyThemeAndConfig();
       syncKategoriOptions(true);
@@ -2208,32 +2279,217 @@
     function shareCekBulanBelumBayarWA() {
       const defaultMonth = document.getElementById("filterBulan")?.value || "";
       const targetMonth = document.getElementById("cekBulanPicker")?.value || defaultMonth;
-      const cfg = appState.config;
-      const bulanLabel = formatNamaBulan(targetMonth);
+      openWaGroupModal(targetMonth, "MONTH");
+    }
 
-      const daftarBelum = [];
-      let totalKurang = 0;
+    // --- Pop-up Modal Total Tagihan Saat Menagih via WhatsApp ---
+    let waModalState = {
+      mode: "PERSONAL", // "PERSONAL" atau "GROUP"
+      nama: "",
+      noWa: "",
+      selectedMonth: "",
+      scope: "ALL", // "ALL" (Semua Bulan) atau "MONTH" (Bulan Terpilih)
+      rincianLines: [],
+      daftarLines: [],
+      tglTempo: "10"
+    };
 
-      appState.anggota.forEach(agt => {
-        const { sisa, isLunas } = getSisaTagihanAnggota(agt.nama, targetMonth);
-        if (!isLunas) {
-          totalKurang += sisa;
-          const ketKurang = sisa > 0 ? `Kurang: *${formatRupiah(sisa)}*` : `*Belum Bayar*`;
-          daftarBelum.push(`• *${agt.nama}* (${agt.semester || "-"}) — ${ketKurang}`);
+    function getPersonalUnpaidBreakdown(nama, selectedMonth, scope) {
+      const months = scope === "MONTH"
+        ? (selectedMonth ? [selectedMonth] : [])
+        : getAvailableMonthsList(selectedMonth);
+
+      let totalHarusBayar = 0;
+      const rincian = [];
+
+      months.forEach(ym => {
+        const info = getSisaTagihanAnggota(nama, ym);
+        if (!info.isLunas) {
+          totalHarusBayar += info.sisa;
+          rincian.push({
+            ym,
+            label: formatNamaBulan(ym),
+            sisa: info.sisa,
+            terbayar: info.terbayar
+          });
         }
       });
 
-      let pesan = `Assalamu'alaikum Wr. Wb. rekan-rekan *HIMADIKA*,\n\n`;
-      pesan += `Berikut daftar mahasiswa yang *belum bayar / kurang bayar* kas bulan *${bulanLabel}* (batas bayar tanggal *${cfg.tanggalJatuhTempo || "10"}*):\n\n`;
-      pesan += daftarBelum.length > 0 ? daftarBelum.join("\n") : "Alhamdulillah, seluruh anggota sudah lunas pada bulan ini!";
-      if (totalKurang > 0) {
-        pesan += `\n\nTotal kekurangan bulan ini: *${formatRupiah(totalKurang)}*`;
-      }
-      pesan += `\nRekening / Pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*.\n`;
-      pesan += `Mohon berkenan konfirmasinya jika sudah melakukan pembayaran ya. Terima kasih!\n\n`;
-      pesan += `_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
+      return { totalHarusBayar, rincian };
+    }
 
-      window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, "_blank");
+    function openWaPersonalModal(nama, noWa, selectedMonth, defaultScope = "ALL") {
+      waModalState = {
+        mode: "PERSONAL",
+        nama,
+        noWa: String(noWa || "").replace(/[^0-9]/g, ""),
+        selectedMonth: selectedMonth || getActiveTagihanMonth(),
+        scope: defaultScope,
+        rincianLines: [],
+        daftarLines: [],
+        tglTempo: appState.config.tanggalJatuhTempo || "10"
+      };
+      refreshWaTagihanModal();
+      document.getElementById("waTagihanModal")?.classList.remove("hidden");
+    }
+
+    function openWaGroupModal(selectedMonth, defaultScope = "ALL") {
+      waModalState = {
+        mode: "GROUP",
+        nama: "",
+        noWa: "",
+        selectedMonth: selectedMonth || getActiveTagihanMonth(),
+        scope: defaultScope,
+        rincianLines: [],
+        daftarLines: [],
+        tglTempo: appState.config.tanggalJatuhTempo || "10"
+      };
+      refreshWaTagihanModal();
+      document.getElementById("waTagihanModal")?.classList.remove("hidden");
+    }
+
+    function closeWaTagihanModal() {
+      document.getElementById("waTagihanModal")?.classList.add("hidden");
+    }
+
+    function setWaModalScope(newScope) {
+      waModalState.scope = newScope;
+      refreshWaTagihanModal();
+    }
+
+    function buildWaPreviewMessage(customTotal) {
+      const { mode, nama, selectedMonth, scope, rincianLines, daftarLines } = waModalState;
+      const cfg = appState.config;
+      const tglTempo = cfg.tanggalJatuhTempo || "10";
+      const totalVal = Math.max(0, Number(customTotal) || 0);
+      const msgEl = document.getElementById("waModalMessageText");
+      if (!msgEl) return;
+
+      if (mode === "PERSONAL") {
+        let pesan = `Assalamu'alaikum Wr. Wb. rekan *${nama}*,\n\n`;
+        pesan += `Salam hangat dari pengurus *HIMADIKA* (${cfg.appTitle}).\n`;
+        pesan += `Izin menginformasikan rincian iuran kas yang perlu dibayarkan:\n\n`;
+        pesan += rincianLines.length > 0 ? rincianLines.join("\n") : `• Periode ${formatNamaBulan(selectedMonth)}`;
+        if (totalVal > 0) {
+          pesan += `\n\n💰 *Total yang Harus Dibayarkan: ${formatRupiah(totalVal)}*`;
+        }
+        pesan += `\n📅 Batas Pembayaran: *Tanggal ${tglTempo}*`;
+        pesan += `\n💳 Pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*\n\n`;
+        pesan += `Apabila sudah melakukan pembayaran, mohon berkenan mengirimkan bukti/konfirmasinya ya. Terima kasih!\n\n`;
+        pesan += `Wassalamu'alaikum Wr. Wb.\n_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
+        msgEl.value = pesan;
+      } else {
+        const judulPeriode = scope === "ALL" ? "Akumulasi Semua Bulan" : `Bulan ${formatNamaBulan(selectedMonth)}`;
+        let pesan = `Assalamu'alaikum Wr. Wb. rekan-rekan *HIMADIKA*,\n\n`;
+        pesan += `Berikut rekap *Total Tagihan Kas Per Orang* (${judulPeriode}) dengan batas bayar tanggal *${tglTempo}*:\n\n`;
+        pesan += daftarLines.length > 0 ? daftarLines.join("\n") : "Alhamdulillah, seluruh anggota sudah lunas!";
+        if (totalVal > 0) {
+          pesan += `\n\n💰 *Total Seluruh Tagihan: ${formatRupiah(totalVal)}*`;
+        }
+        pesan += `\n💳 Info Pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*\n`;
+        pesan += `Mohon konfirmasinya jika sudah transfer/bayar ya. Terima kasih!\n\n`;
+        pesan += `_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
+        msgEl.value = pesan;
+      }
+    }
+
+    function handleWaManualTotalChange(val) {
+      buildWaPreviewMessage(val);
+    }
+
+    function refreshWaTagihanModal() {
+      const { mode, nama, selectedMonth, scope } = waModalState;
+
+      const btnAll = document.getElementById("btnWaScopeAll");
+      const btnMonth = document.getElementById("btnWaScopeMonth");
+      if (btnAll && btnMonth) {
+        btnAll.className = scope === "ALL"
+          ? "py-2 px-3 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition"
+          : "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        btnMonth.className = scope === "MONTH"
+          ? "py-2 px-3 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition"
+          : "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        btnMonth.textContent = `Bulan ${formatNamaBulan(selectedMonth)}`;
+      }
+
+      const listEl = document.getElementById("waModalRincianList");
+      const totalInputEl = document.getElementById("waModalTotalInput");
+
+      if (mode === "PERSONAL") {
+        setElementText("waModalTitle", `Tagih Kas: ${nama}`);
+        setElementText("waModalSubtitle", scope === "ALL" ? "Total tagihan akumulasi seluruh bulan belum lunas" : `Tagihan khusus ${formatNamaBulan(selectedMonth)}`);
+
+        const { totalHarusBayar, rincian } = getPersonalUnpaidBreakdown(nama, selectedMonth, scope);
+        if (totalInputEl) totalInputEl.value = totalHarusBayar;
+        setElementText("waModalCountBadge", `${rincian.length} Bulan Belum Lunas`);
+
+        if (listEl) {
+          listEl.innerHTML = rincian.length > 0
+            ? rincian.map(r => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="font-bold text-slate-800">${escapeHtml(r.label)}</span>
+                  <span class="font-extrabold text-rose-700">${r.sisa > 0 ? formatRupiah(r.sisa) : "Belum Bayar"}</span>
+                </div>
+              `).join("")
+            : `<div class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">✓ Tidak ada tunggakan pada cakupan ini.</div>`;
+        }
+
+        waModalState.rincianLines = rincian.map(r => `• ${r.label}: *${r.sisa > 0 ? formatRupiah(r.sisa) : "Belum Bayar"}*`);
+        buildWaPreviewMessage(totalHarusBayar);
+      } else {
+        setElementText("waModalTitle", "Rekap Total Tagihan WA (Semua Anggota)");
+        setElementText("waModalSubtitle", scope === "ALL" ? "Total tagihan per orang (akumulasi semua bulan)" : `Total tagihan per orang (${formatNamaBulan(selectedMonth)})`);
+
+        const rekapOrang = [];
+        let grandTotal = 0;
+
+        (appState.anggota || []).forEach(agt => {
+          const { totalHarusBayar, rincian } = getPersonalUnpaidBreakdown(agt.nama, selectedMonth, scope);
+          if (rincian.length > 0) {
+            grandTotal += totalHarusBayar;
+            rekapOrang.push({
+              nama: agt.nama,
+              semester: agt.semester || "-",
+              totalHarusBayar,
+              rincian
+            });
+          }
+        });
+
+        if (totalInputEl) totalInputEl.value = grandTotal;
+        setElementText("waModalCountBadge", `${rekapOrang.length} Mahasiswa`);
+
+        if (listEl) {
+          listEl.innerHTML = rekapOrang.length > 0
+            ? rekapOrang.map(o => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-800 truncate">${escapeHtml(o.nama)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(o.rincian.map(x => x.label).join(", "))}</div>
+                  </div>
+                  <span class="font-extrabold text-rose-700 shrink-0">${o.totalHarusBayar > 0 ? formatRupiah(o.totalHarusBayar) : "Belum Bayar"}</span>
+                </div>
+              `).join("")
+            : `<div class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-semibold">✓ Alhamdulillah, seluruh anggota sudah lunas!</div>`;
+        }
+
+        waModalState.daftarLines = rekapOrang.map((o, idx) => {
+          const blnNames = o.rincian.map(b => b.label).join(", ");
+          const nomStr = o.totalHarusBayar > 0 ? `*${formatRupiah(o.totalHarusBayar)}*` : `*Belum Bayar*`;
+          return `${idx + 1}. *${o.nama}* — Total: ${nomStr} _(${blnNames})_`;
+        });
+        buildWaPreviewMessage(grandTotal);
+      }
+    }
+
+    function confirmSendWaFromModal() {
+      const text = document.getElementById("waModalMessageText")?.value || "";
+      const phone = waModalState.mode === "PERSONAL" ? waModalState.noWa : "";
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      closeWaTagihanModal();
+      window.open(waUrl, "_blank");
     }
 
     // Manajemen Kekurangan Kas Manual Per Anggota & Per Bulan (Disimpan di Cloud Config)
@@ -3025,48 +3281,12 @@
     }
 
     function sharePersonalBillWA(nama, noWa, sisa, selectedMonth) {
-      const cfg = appState.config;
-      const bulanLabel = formatNamaBulan(selectedMonth);
-      const tglTempo = cfg.tanggalJatuhTempo || "10";
-
-      let pesan = `Assalamu'alaikum Wr. Wb. rekan *${nama}*,\n\n`;
-      pesan += `Salam hangat dari kami pengurus *HIMADIKA* (${cfg.appTitle}).\n`;
-      pesan += `Mohon izin mengingatkan terkait iuran kas periode *${bulanLabel}* dengan rincian:\n`;
-      pesan += `• Kekurangan / Tagihan: *${formatRupiah(sisa)}*\n`;
-      pesan += `• Batas Pembayaran: *Tanggal ${tglTempo}*\n`;
-      pesan += `• Pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*\n\n`;
-      pesan += `Apabila sudah melakukan pembayaran, mohon berkenan mengirimkan bukti/konfirmasinya kepada kami ya. Terima kasih banyak atas kerja sama dan partisipasinya.\n\n`;
-      pesan += `Wassalamu'alaikum Wr. Wb.\n_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
-
-      const cleanPhone = String(noWa || "").replace(/[^0-9]/g, "");
-      const waUrl = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(pesan)}`
-        : `https://wa.me/?text=${encodeURIComponent(pesan)}`;
-      window.open(waUrl, "_blank");
+      openWaPersonalModal(nama, noWa, selectedMonth, "ALL");
     }
 
     function shareAllBillsWA() {
       const selectedMonth = getActiveTagihanMonth();
-      const cfg = appState.config;
-      const bulanLabel = formatNamaBulan(selectedMonth);
-
-      const belumLunas = [];
-      appState.anggota.forEach(agt => {
-        const { sisa, isLunas } = getSisaTagihanAnggota(agt.nama, selectedMonth);
-        if (!isLunas) {
-          const ketKurang = sisa > 0 ? `Kurang: *${formatRupiah(sisa)}*` : `*Belum Bayar*`;
-          belumLunas.push(`• *${agt.nama}* (${agt.semester || "-"}) — ${ketKurang}`);
-        }
-      });
-
-      let pesan = `Assalamu'alaikum Wr. Wb. rekan-rekan *HIMADIKA*,\n\n`;
-      pesan += `Izin menyampaikan rekap tagihan kas periode *${bulanLabel}* (batas bayar tanggal *${cfg.tanggalJatuhTempo || "10"}*):\n\n`;
-      pesan += belumLunas.length > 0 ? belumLunas.join("\n") : "Alhamdulillah, seluruh anggota sudah lunas untuk periode ini!";
-      pesan += `\n\nInfo pembayaran: *${cfg.infoRekening || "Tunai / Transfer"}*.\n`;
-      pesan += `Bagi rekan-rekan yang sudah transfer/bayar, silakan konfirmasi ke bendahara agar datanya segera diperbarui. Terima kasih!\n\n`;
-      pesan += `_${cfg.namaBendahara || "Bendahara HIMADIKA"}_`;
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, "_blank");
+      openWaGroupModal(selectedMonth, "ALL");
     }
 
     function getInitials(nama) {
